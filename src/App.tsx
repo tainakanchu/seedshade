@@ -6,12 +6,12 @@ import type { DeckAppState, DeckCommand } from './deck/protocol';
 import { Renderer } from './render/Renderer';
 import { defaultScene } from './scenes';
 import { initBridgeClient } from './synth/bridgeClient';
-import { getSynthControl } from './synth/control';
+import { getSynthControl, registerAudioState } from './synth/control';
 import { rerollPatch } from './synth/derive';
 import { inlineCatalog } from './synth/generators';
 import { getPinnedText, setPinnedText, subscribePinnedText } from './synth/pinnedText';
 import { serializePatch } from './synth/schema';
-import { ControlPanel } from './ui/ControlPanel';
+import { AudioDebug, ControlPanel } from './ui/ControlPanel';
 import { TimelinePanel } from './ui/TimelinePanel';
 import { sanitizeSettings, useSettings, type Settings } from './ui/useSettings';
 import { generateVariation, randomSeed } from './variation/generate';
@@ -43,7 +43,7 @@ export function App(): React.ReactElement {
   const variation = useMemo(() => generateVariation(settings.seed), [settings.seed]);
 
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<AudioEngine | null>(null);
+  const [engine] = useState(() => new AudioEngine());
   const rendererRef = useRef<Renderer | null>(null);
 
   // Whether WebGL2 is usable. Seedshade requires it; false shows an explicit message.
@@ -74,8 +74,7 @@ export function App(): React.ReactElement {
   const variationRef = useRef(variation);
   variationRef.current = variation;
 
-  const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [audioDebug, setAudioDebug] = useState(false);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
 
   // Panel lock-hidden (H key / ui=hide) vs. transient idle fade.
@@ -98,7 +97,7 @@ export function App(): React.ReactElement {
     const glCanvas = glCanvasRef.current;
     if (!glCanvas) return;
 
-    const engine = new AudioEngine();
+    const unregister = registerAudioState(() => engine.getAudioState());
     const renderer = new Renderer({
       glCanvas,
       scene: defaultScene,
@@ -110,93 +109,52 @@ export function App(): React.ReactElement {
     });
     renderer.start();
 
-    engineRef.current = engine;
     rendererRef.current = renderer;
     setGlAvailable(renderer.glAvailable);
 
     return () => {
       renderer.dispose();
       engine.stop();
-      engineRef.current = null;
+      unregister();
       rendererRef.current = null;
     };
-  }, []);
+  }, [engine]);
 
-  // ---- Audio control ----
+  useEffect(() => {
+    engine.agc = settings.agc;
+  }, [engine, settings.agc]);
+
   const refreshDevices = useCallback(async () => {
-    const engine = engineRef.current;
-    if (!engine) return;
-    const list = await engine.listDevices();
-    setDevices(list);
-  }, []);
+    try {
+      setDevices(await engine.listDevices());
+    } catch {
+      // 一覧を取得できない間も、すでに動いている入力は維持する。
+    }
+  }, [engine]);
 
   const startAudio = useCallback(
-    async (deviceId?: string) => {
-      const engine = engineRef.current;
-      if (!engine) return;
-      const id = deviceId !== undefined ? deviceId : settingsRef.current.deviceId;
-      const ok = await engine.start(id || undefined);
-      setRunning(ok);
-      setError(ok ? null : engine.error);
-      if (ok) await refreshDevices();
+    async (deviceId = settingsRef.current.deviceId) => {
+      if (await engine.start(deviceId)) await refreshDevices();
     },
-    [refreshDevices],
+    [engine, refreshDevices],
   );
 
-  const stopAudio = useCallback(() => {
-    engineRef.current?.stop();
-    setRunning(false);
-  }, []);
-
-  const toggleAudio = useCallback(() => {
-    if (running) stopAudio();
-    else void startAudio();
-  }, [running, startAudio, stopAudio]);
-
-  // Select an input device; hot-swap the capture if it is currently live.
-  // The explicit deviceId argument matters: settingsRef only reflects the
-  // update() on the next render, which would be too late for this start().
   const selectDevice = useCallback(
     (deviceId: string) => {
       update({ deviceId });
-      if (engineRef.current?.running) void startAudio(deviceId);
+      if (engine.requested) void startAudio(deviceId);
     },
-    [update, startAudio],
+    [engine, update, startAudio],
   );
 
-  // Populate the device list immediately (labels stay generic until permission
-  // is granted) and track OS-level plug/unplug events.
   useEffect(() => {
     void refreshDevices();
+    void startAudio();
     const md = navigator.mediaDevices;
-    if (!md?.addEventListener) return;
     const onChange = (): void => void refreshDevices();
-    md.addEventListener('devicechange', onChange);
-    return () => md.removeEventListener('devicechange', onChange);
-  }, [refreshDevices]);
-
-  // Attempt one auto-start on load (browsers usually block until a gesture).
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const engine = engineRef.current;
-      if (!engine) return;
-      const ok = await engine.start(settingsRef.current.deviceId || undefined);
-      if (cancelled) return;
-      setRunning(ok);
-      if (ok) {
-        setError(null);
-        await refreshDevices();
-      } else {
-        // Don't surface a scary error for the expected autoplay block; the
-        // panel will show the "Click to start audio" state via `running`.
-        setError(null);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshDevices]);
+    md?.addEventListener?.('devicechange', onChange);
+    return () => md?.removeEventListener?.('devicechange', onChange);
+  }, [refreshDevices, startAudio]);
 
   // ---- Look gacha: reroll the seed ----
   const reroll = useCallback(() => {
@@ -221,30 +179,33 @@ export function App(): React.ReactElement {
 
   // ---- Tempo controls (delegate to the engine's TempoTracker) ----
   const onTap = useCallback(() => {
-    engineRef.current?.tapTempo();
-  }, []);
-  const onTempoMultiply = useCallback((f: 2 | 0.5) => {
-    engineRef.current?.tempoMultiply(f);
-  }, []);
+    engine.tapTempo();
+  }, [engine]);
+  const onTempoMultiply = useCallback(
+    (f: 2 | 0.5) => {
+      engine.tempoMultiply(f);
+    },
+    [engine],
+  );
   const onTempoAuto = useCallback(() => {
-    engineRef.current?.tempoAuto();
-  }, []);
+    engine.tempoAuto();
+  }, [engine]);
 
   const getAppState = useCallback((): DeckAppState => {
     const s = settingsRef.current;
-    const engine = engineRef.current;
-    const tempo = engine?.getTempoState();
+    const tempo = engine.getTempoState();
     return {
       hueMode: s.hueMode,
       fixedHue: s.fixedHue,
       baseHue: rendererRef.current?.currentHue ?? s.fixedHue,
       background: s.background,
       seed: s.seed,
-      bpm: tempo?.bpm ?? 0,
-      tempoLocked: tempo?.tempoLocked ?? false,
-      audioRunning: engine?.running ?? false,
+      bpm: tempo.bpm,
+      tempoLocked: tempo.tempoLocked,
+      audioRunning: engine.running,
+      audioSilent: engine.silent,
     };
-  }, []);
+  }, [engine]);
 
   const runCommand = useCallback(
     (command: DeckCommand): { ok: boolean; issues: string[] } => {
@@ -301,21 +262,25 @@ export function App(): React.ReactElement {
   }, [settings.background]);
 
   // ---- Auto-gacha: reroll the look every N bars off the tempo grid ----
-  const lastGachaBarRef = useRef(0);
   useEffect(() => {
     if (!settings.autoGacha) return;
-    const peek = engineRef.current?.peekFrame();
-    lastGachaBarRef.current = peek?.barCount ?? 0;
+    let lastGachaBar = engine.peekFrame().barCount;
+    let paused = engine.silent;
     const id = window.setInterval(() => {
-      const f = engineRef.current?.peekFrame();
-      if (!f || f.bpm <= 0) return;
-      if (f.barCount - lastGachaBarRef.current >= settings.gachaBars) {
-        lastGachaBarRef.current = f.barCount;
+      const f = engine.peekFrame();
+      if (engine.silent || paused || f.bpm <= 0) {
+        // 自走した小節を復帰直後にまとめて数えない。
+        lastGachaBar = f.barCount;
+        paused = engine.silent;
+        return;
+      }
+      if (f.barCount - lastGachaBar >= settings.gachaBars) {
+        lastGachaBar = f.barCount;
         reroll();
       }
     }, 100);
     return () => window.clearInterval(id);
-  }, [settings.autoGacha, settings.gachaBars, reroll]);
+  }, [engine, settings.autoGacha, settings.gachaBars, reroll]);
 
   // ---- Idle / cursor auto-hide ----
   useEffect(() => {
@@ -347,8 +312,13 @@ export function App(): React.ReactElement {
       if (isEditableTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key;
       switch (key) {
+        case 'i':
+        case 'I':
+          if (!e.repeat && !panelHidden) setAudioDebug((v) => !v);
+          break;
         case 'h':
         case 'H':
+          setAudioDebug(false);
           setPanelHidden((v) => !v);
           break;
         case 'f':
@@ -384,7 +354,7 @@ export function App(): React.ReactElement {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [update, reroll, rerollDetails, onTap]);
+  }, [update, reroll, rerollDetails, onTap, panelHidden]);
 
   // ---- 外部 CLI からの Bridge（?bridge=1 のときだけ有効） ----
   // デッキ host は BroadcastChannel のみなので常時起動する（ネットワーク副作用なし）。
@@ -405,16 +375,15 @@ export function App(): React.ReactElement {
   return (
     <>
       <canvas id="vj-canvas-gl" ref={glCanvasRef} />
+      {audioDebug && !panelHidden && <AudioDebug engine={engine} />}
       <ControlPanel
         hidden={panelHidden}
         faded={idle && !panelHidden}
         settings={settings}
         update={update}
-        running={running}
-        error={error}
         devices={devices}
-        engine={engineRef.current}
-        onToggleAudio={toggleAudio}
+        engine={engine}
+        onStartAudio={() => void startAudio()}
         onRefreshDevices={() => void refreshDevices()}
         onSelectDevice={selectDevice}
         onToggleFullscreen={() => void toggleFullscreen()}

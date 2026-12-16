@@ -1,3 +1,4 @@
+import type { AudioState } from '../audio/AudioEngine';
 import { createCatalog, type GeneratorCatalog } from './catalog';
 import { allGeneratorDefinitions } from './generators';
 import {
@@ -37,6 +38,8 @@ import type { TextSpec, VisualPatch } from './types';
  */
 
 export interface SynthControlState {
+  /** 入力デバイスの識別子や波形は公開しない。AudioEngine のあるメイン窓でのみ提供。 */
+  audio?: AudioState;
   currentPatch: VisualPatch | null;
   /** 読み取り専用として扱うこと（呼び出し側は変更しない）。 */
   timeline: PerformanceTimeline;
@@ -292,6 +295,16 @@ function followPinnedText(key: string, all: boolean, proposed: VisualPatch): voi
   if (spec && idx >= 0) setPinnedText(withPinnedTexts(pins, spec, [idx]));
 }
 
+// 描画が止まった場合も復帰状況を読み取れるよう、シーンとは独立に登録する。
+let readAudio: (() => AudioState) | null = null;
+
+export function registerAudioState(read: () => AudioState): () => void {
+  readAudio = read;
+  return () => {
+    if (readAudio === read) readAudio = null;
+  };
+}
+
 let active: SynthControlBackend | null = null;
 const listeners = new Set<() => void>();
 
@@ -344,7 +357,8 @@ export function notifySynthControlChanged(): void {
  */
 const facade: SynthControl = {
   getState(): SynthControlState {
-    return active ? active.getState() : idleState();
+    const state = active ? active.getState() : idleState();
+    return readAudio ? { ...state, audio: readAudio() } : state;
   },
 
   proposePatch(input: unknown): { ok: boolean; issues: string[] } {

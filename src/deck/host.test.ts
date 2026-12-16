@@ -137,6 +137,16 @@ function collect(
 }
 
 describe('handleDeckRequest', () => {
+  it('無音に入る直前に Deck から送信された自動送りを止め、手動操作は通す', () => {
+    const { control, applyTimelineOp } = stubControl();
+    const handlers = stubHandlers({ app: sampleApp({ audioSilent: true }) });
+    const req = { kind: 'deck:trigger', preset: 'cut', label: 'V2', patch: livePatch };
+    expect(collect(control, { ...req, automatic: true }, handlers)[0]).toMatchObject({ ok: false });
+    expect(applyTimelineOp).not.toHaveBeenCalled();
+    collect(control, req, handlers);
+    expect(applyTimelineOp).toHaveBeenCalledOnce();
+  });
+
   it('ignores messages that fail the request guard', () => {
     const { control, applyTimelineOp } = stubControl();
     expect(collect(control, null)).toEqual([]);

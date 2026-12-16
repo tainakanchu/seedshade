@@ -1194,3 +1194,24 @@ html.deck-mode #root {
     grid-template-rows: none;
   }
 }
+
+.audio-debug {
+  position: fixed;
+  z-index: 11;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--panel-fg);
+  background: rgba(12, 14, 22, 0.85);
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.audio-debug strong {
+  color: var(--accent);
+}

@@ -20,6 +20,7 @@ describe('sanitizeSettings', () => {
     };
     const out = sanitizeSettings(stored as unknown as Settings);
     expect(out).toEqual({
+      agc: false,
       gain: 2,
       hueMode: 'fixed',
       fixedHue: 90,
