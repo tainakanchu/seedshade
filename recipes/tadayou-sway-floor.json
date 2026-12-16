@@ -14,5 +14,6 @@
     "palette.saturation=30",
     "composition.speed=0.12"
   ],
+  "director": { "energy": [0.3, 0.57], "groove": [0.2, 0.76], "role": "ground" },
   "notes": "「揺れようね」の字義通り。図（カーテン揺れ）を長周期で。"
 }

@@ -1,0 +1,53 @@
+{
+  "id": "evening",
+  "title": "水辺から街へ、夜の余韻まで",
+  "durationMin": 390,
+  "phases": [
+    {
+      "title": "漂ウ水",
+      "fromMin": 0,
+      "toMin": 60,
+      "pool": ["setlist:set-tadayou-water"],
+      "energyBias": -0.12
+    },
+    {
+      "title": "日常・街並み",
+      "fromMin": 60,
+      "toMin": 135,
+      "pool": [
+        "setlist:set-buffet-ocha",
+        "nora-lofi-transit",
+        "huandao-climb",
+        "scooter-slip-humid",
+        "asian-syndrome-groove"
+      ],
+      "energyBias": -0.05
+    },
+    {
+      "title": "夜・グルーヴ",
+      "fromMin": 135,
+      "toMin": 225,
+      "pool": ["setlist:set-asian-syndrome", "hard-house-viaduct"]
+    },
+    {
+      "title": "熱量・都市",
+      "fromMin": 225,
+      "toMin": 330,
+      "pool": [
+        "setlist:set-hard-house-bar",
+        "dnb-macroblock-break",
+        "dnb-tunnel-draft",
+        "scooter-slip-humid"
+      ],
+      "energyBias": 0.05
+    },
+    {
+      "title": "余韻",
+      "fromMin": 330,
+      "toMin": 390,
+      "pool": ["setlist:set-rnb-chill-after", "ambient-harbor-black"],
+      "energyBias": -0.1
+    }
+  ],
+  "fallback": ["tadayou-open", "grille-afternoon", "dawn-afterhours-road"]
+}

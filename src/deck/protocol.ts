@@ -61,6 +61,8 @@ export interface DeckAppState {
   audioRunning: boolean;
   /** 旧 host は送らない。停止時も true。 */
   audioSilent?: boolean;
+  /** Director を有効にしたメイン窓は Deck の自動送りを止める。 */
+  directorEnabled?: boolean;
 }
 
 export interface DeckSharedState {
@@ -248,6 +250,8 @@ function parseAppState(input: unknown): DeckAppState | null {
   if (typeof input.tempoLocked !== 'boolean') return null;
   if (typeof input.audioRunning !== 'boolean') return null;
   if (input.audioSilent !== undefined && typeof input.audioSilent !== 'boolean') return null;
+  if (input.directorEnabled !== undefined && typeof input.directorEnabled !== 'boolean')
+    return null;
   return {
     hueMode: input.hueMode,
     fixedHue: input.fixedHue,
@@ -258,6 +262,7 @@ function parseAppState(input: unknown): DeckAppState | null {
     tempoLocked: input.tempoLocked,
     audioRunning: input.audioRunning,
     ...(input.audioSilent !== undefined ? { audioSilent: input.audioSilent } : {}),
+    ...(input.directorEnabled !== undefined ? { directorEnabled: input.directorEnabled } : {}),
   };
 }
 

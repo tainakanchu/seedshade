@@ -105,7 +105,7 @@ export function pickWeightedByRendezvous<T>(
 
 export interface RngStream {
   /** index を指定した決定的な 0..1。呼び出し順に依存しない。 */
-  at(index: number): number;
+  at(this: void, index: number): number;
   /** 内部カウンタを1つ進めて 0..1 を返す。spawn のように「毎回違う値」が要る用途向け。 */
   next(): number;
   /** 内部カウンタを 0 に戻す。 */

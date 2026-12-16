@@ -16,5 +16,6 @@
     "palette.lightness=48",
     "composition.speed=0.1"
   ],
+  "director": { "energy": [0.07, 0.32], "groove": [0.0, 0.43], "role": "ground", "safe": true },
   "notes": "【漂ウ】オープン枠。水テーマ直球。speed は 0.1 固定推奨。"
 }

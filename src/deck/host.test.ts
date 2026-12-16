@@ -147,6 +147,18 @@ describe('handleDeckRequest', () => {
     expect(applyTimelineOp).toHaveBeenCalledOnce();
   });
 
+  it('Director の稼働中は有音でも自動送りを拒否し、手動のポン出しを受理する', () => {
+    const { control, applyTimelineOp } = stubControl();
+    const handlers = stubHandlers({
+      app: sampleApp({ directorEnabled: true, audioSilent: false }),
+    });
+    const req = { kind: 'deck:trigger', preset: 'slow', label: 'V2', patch: livePatch };
+    expect(collect(control, { ...req, automatic: true }, handlers)[0]).toMatchObject({ ok: false });
+    expect(applyTimelineOp).not.toHaveBeenCalled();
+    collect(control, req, handlers);
+    expect(applyTimelineOp).toHaveBeenCalledOnce();
+  });
+
   it('ignores messages that fail the request guard', () => {
     const { control, applyTimelineOp } = stubControl();
     expect(collect(control, null)).toEqual([]);

@@ -16,5 +16,6 @@
     "composition.symmetry=4",
     "composition.speed=0.5"
   ],
+  "director": { "energy": [0.64, 0.94], "groove": [0.45, 1.0], "role": "ground" },
   "notes": "硬派ハウス用。X で自己ジャンルとしては未確認だが、現場で足りなかった語への回答。派手ネオン禁止。"
 }

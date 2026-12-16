@@ -26,6 +26,8 @@ export interface RendererOptions {
   variation: Variation;
   /** Time source for the frame loop. Defaults to realtimeClock. */
   clock?: Clock;
+  /** 描画前のフレームを受け取り、小節頭に切り替えを発火できる。 */
+  onAudioFrame?: (frame: AudioFrame) => void;
 }
 
 /**
@@ -42,6 +44,7 @@ export class Renderer {
   private readonly getGain: () => number;
   private readonly getFixedHue: () => number | null;
   private readonly clock: Clock;
+  private readonly onAudioFrame?: RendererOptions['onAudioFrame'];
 
   private variation: Variation;
 
@@ -73,6 +76,7 @@ export class Renderer {
     this.getFixedHue = opts.getFixedHue;
     this.variation = opts.variation;
     this.clock = opts.clock ?? realtimeClock;
+    this.onAudioFrame = opts.onAudioFrame;
 
     this.glCanvas.addEventListener('webglcontextlost', this.onContextLost);
     this.glCanvas.addEventListener('webglcontextrestored', this.onContextRestored);
@@ -246,6 +250,7 @@ export class Renderer {
     const hue = (this.hue + va.hueOffset) % 360;
 
     const audio = this.engine.getFrame(this.getGain());
+    this.onAudioFrame?.(audio);
     this.drawGl(t, dt, audio, hue, va);
   };
 

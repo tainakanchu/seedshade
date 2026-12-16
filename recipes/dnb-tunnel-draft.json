@@ -14,5 +14,6 @@
     "palette.lightness=24",
     "composition.speed=0.9"
   ],
+  "director": { "energy": [0.77, 1.0], "groove": [0.42, 1.0], "role": "ground" },
   "notes": "DnB 用の例外的ハイ energy。ただし flash 連打はせず tunnel の推進で勝負。X 上は自己ジャンル未確認。"
 }

@@ -15,5 +15,6 @@
     "palette.lightness=52",
     "composition.speed=0.2"
   ],
+  "director": { "energy": [0.22, 0.52], "groove": [0.12, 0.65], "role": "both" },
   "notes": "バス座席の花布。お茶会・昼の漂ウ開場向き。kitsch を全開にせず mix を落とす。"
 }

@@ -33,7 +33,8 @@ pnpm dev
 | キー | 動作 |
 | --- | --- |
 | `H` | コントロールパネルと Timeline の表示 / 非表示。音声デバッグも閉じる |
-| `I` | 音声デバッグを切り替える（パネル非表示中は無効） |
+| `I` | 音声解析と Auto Director のデバッグ表示（パネル非表示中は無効） |
+| `A` | メイン窓の Auto Director を ON / OFF |
 | `F` | フルスクリーン切り替え |
 | `B` | 背景（黒 / 透過）の切り替え |
 | `R` | シード（look gacha）を引き直す（ガチャ） |
@@ -264,6 +265,21 @@ node scripts/eval-room.ts "$AUDIO_CORPUS"
 
 引数を省くと環境変数 `AUDIO_CORPUS` を使います。`genre/manifest.json` の各曲は独立に解析し、曲内の時間平均を各曲同じ重みで集計します。オンセット率は無音やイントロも含めた全曲の打音数 / 秒数で、タグ BPM の等倍・半分・倍のうち最も近い値からの誤差 20% 以内を目安とします。`event/event-clean.wav` と `event/event-mic.wav` はそれぞれ通しで解析します。`event/timeline.json` の同じラベルが連続する範囲を 1 区間とし、ダンス系の滞在率だけ冒頭 120 秒を除きます。無音中のモード遷移は 1 回まで、再開後 30 秒は `PEAK` なしで判定します。基準未達なら終了コード 1 を返します。
 
+## Auto Director（無人運転）
+
+内蔵マイクを使い、イベントの流れに合わせてメイン窓だけで recipe を選びます。既定は OFF です。メイン窓の **Auto Director** トグル、`A`、または起動 URL の `director=1` で有効にできます。
+
+1. 前日に Node 24 で `pnpm build` を実行します。ビルドの最初に `pnpm vj:bake` が走り、現行 catalog から recipe を生成します。`pnpm dev` でも起動時に生成します。
+2. 当日は本番 PC で `pnpm preview` を起動し、表示されたローカル URL に `?director=1&plan=evening&agc=1&ui=hide` を付けます。外部回線なしで使えます。
+3. `H` でパネルを出し、入力が内蔵マイクの `live` になっているかを確認します。途中で止まっていたらマイクを許可し、**Click to start audio** を押します。`I` で phase、選んだ recipe、次の候補3本とスコア、手動休止と小節待ちを確認できます。投影はメイン窓を16:9の出力先に移して `F` で全画面にし、`H` でパネルを隠します。スリープや画面オフは事前に解除します。
+4. 終演後は **判断ログ JSON** を押すと、日時、開始からの秒数、phase、recipe、選択理由を含む直近1,000件をダウンロードできます。運転中の状態は Bridge 接続中に `node scripts/vj-ctl.mjs state` の `director` でも確認できます。
+
+`plan=evening` は漂ウ水 → 日常・街並み → 夜・グルーヴ → 熱量・都市 → 余韻の6時間半です。開始時刻は Director を ON にした時点で、OFF から再び ON にすると最初の phase に戻ります。手動での休止中も台本の時間は進みます。予定時間を超えると最後の phase が続きます。台本を省略すると全 recipe が候補になります。
+
+通常の無音では現在の Patch を維持します。入力異常が15秒続くと穏やかな候補へ退避します。Director が ON の間は Auto-gacha と Deck の自動送りが休止します。手動のポン出し、ガチャ、Patch 送信などで画が変わると、最後の操作から5分後に自動選択を再開します。
+
+台本を作るには `recipes/plans/evening.json` を参考にします。`phases` は0分から `durationMin` まで続け、`pool` に recipe 名か `setlist:<id>` を指定します。setlist は地と図の recipe を候補に展開します。`energyBias` はその時間帯の好みを強め・弱めに寄せる任意の加算値です。`fallback` には `director.safe` が有効な recipe を指定します。recipe と台本を編集したら再ビルドします。
+
 ## テンポ同期（BPM 検出）
 
 入力音声からリアルタイムに BPM を推定し、ビートグリッドを生成してパルスや自動ガチャを音楽の拍に合わせます。パネルの **Tempo** セクションに現在の BPM とステータスチップ、拍位置を示す 4 つのドット（1 拍目＝ダウンビートを強調）が表示されます。
@@ -288,6 +304,8 @@ node scripts/eval-room.ts "$AUDIO_CORPUS"
 | `ui` | `ui=hide` | コントロールパネルを最初から非表示にする（OBS 用） |
 | `gain` | `gain=2` | 映像の反応の手動トリム（0.5 – 4） |
 | `agc` | `agc=1` | 自動ゲインを有効化（`0` で無効、既定は無効） |
+| `director` | `director=1` | Auto Director を有効化（`0` で無効、既定は無効） |
+| `plan` | `plan=evening` | Auto Director の台本（省略時は全 recipe） |
 | `autogacha` | `autogacha=1` | N バーごとの自動ガチャを ON にする（`1` / `true`） |
 | `gachabars` | `gachabars=32` | 自動ガチャの間隔（1 – 512 小節） |
 | `hue` | `hue=200` | 色相を固定（0 – 360、指定すると hue 固定モードになる） |
@@ -330,7 +348,7 @@ http://localhost:5173/?bg=transparent&ui=hide&gain=2
 ## ビルド
 
 ```bash
-pnpm build     # tsc -b && vite build（型チェック込み）
+pnpm build     # recipe を bake し、型チェックと Vite ビルドを実行
 pnpm preview   # ビルド成果物をローカルで確認
 ```
 
@@ -374,8 +392,10 @@ pnpm vj:preview --sweep gamma.curve artifacts/sweep.png
 
 `src/synth/validate.ts` は `VisualOperator` の `generatorVersion` が catalog の現行 version と厳密に一致することを要求し、catalog は各 generator の最新版しか保持しません。そのため生の Patch JSON をそのままリポジトリに置くと、generator の version が上がった瞬間に静かに壊れてしまいます。**recipe**（`recipes/*.json`）はこの問題を避けるため、Patch そのものではなく「ムード語 + seed（`vj-gen.mjs` へ渡す）+ 差分トークン列（`vj-tweak.mjs` 形式）」という作り直し可能な指示書だけを保存します。小さくて diff しやすく、catalog がどれだけ変わっても現行 catalog に対して作り直せます。
 
-- `recipes/*.json` … 個々の recipe（`{ name, mood, seed, tweaks, notes }`）
-- `recipes/setlists/*.json` … 複数の recipe を時間軸に並べたセットリスト（データのみ。実行 CLI は別途）
+- `recipes/*.json` … 個々の recipe（`{ name, mood, seed, tweaks, notes, director? }`）
+- `recipes/setlists/*.json` … 複数の recipe を時間軸に並べたセットリスト。Director は候補の集合として使います。
+- `recipes/plans/*.json` … Auto Director の時間帯と候補プール。
+- [Auto Director の実装・評価報告](recipes/DIRECTOR-REPORT.md) に、36本のメタデータの根拠と録音での評価結果があります。
 
 ```bash
 # 一覧表示（通信なし）

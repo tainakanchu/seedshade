@@ -32,3 +32,6 @@ result-*
 
 # VJ 操縦 CLI (vj-gen.mjs / vj-tweak.mjs) の catalog キャッシュ
 scripts/.vj-catalog-cache.json
+
+# 現行 catalog から dev / build 前に生成する。Patch 自体は版管理しない。
+/src/director/baked.generated.json

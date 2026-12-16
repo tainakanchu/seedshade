@@ -13,5 +13,6 @@
     "palette.lightness=40",
     "composition.speed=0.24"
   ],
+  "director": { "energy": [0.27, 0.55], "groove": [0.15, 0.7], "role": "ground" },
   "notes": "固定箱のない野良 DJ の移動感。lo-fi だが glitch 全開にしない。"
 }

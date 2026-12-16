@@ -15,5 +15,6 @@
     "palette.lightness=30",
     "composition.speed=0.4"
   ],
+  "director": { "energy": [0.53, 0.83], "groove": [0.32, 0.92], "role": "ground" },
   "notes": "台北の機車の流れ。地に騎楼、図に slipstream。"
 }

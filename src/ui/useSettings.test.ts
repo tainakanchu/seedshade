@@ -26,6 +26,7 @@ describe('sanitizeSettings', () => {
       fixedHue: 90,
       background: 'transparent',
       autoGacha: true,
+      director: false,
       gachaBars: 16,
       deviceId: 'dev-1',
       seed: 'my-seed',

@@ -3,9 +3,7 @@
  *
  * src/synth/schema.ts の parsePatch と同じパターン（v.safeParse → issue を
  * "path: message" 文字列へマップ → {ok:true,value} / {ok:false,issues} を返す）に
- * 倣っている。`scripts/*.mjs` は素の ESM として node が直接実行するので `.ts` は
- * import できないが、valibot は package.json の実 dependency なので直接 import できる
- * （vj-gen.mjs / vj-tweak.mjs が validate.ts のルールを複製しているのとは事情が違う）。
+ * 倣っている。Director の範囲検証は Node 24 とブラウザで共有する。
  *
  * recipe.tweaks の中身（各トークンの構文）はここでは検証しない —
  * `<opId>.<paramId>=<value>` のようなトークン構文の妥当性は vj-tweak.mjs（を
@@ -13,6 +11,7 @@
  * 二重管理になる。ここが見るのは recipe/setlist という入れ物の形（型・必須項目）だけ。
  */
 import * as v from 'valibot';
+import { directorSchema } from '../src/director/schema.ts';
 
 // ---------------------------------------------------------------------------
 // recipe
@@ -23,6 +22,7 @@ export const recipeSchema = v.object({
   mood: v.pipe(v.array(v.pipe(v.string(), v.minLength(1))), v.minLength(1)),
   seed: v.pipe(v.string(), v.minLength(1)),
   tweaks: v.array(v.string()),
+  director: v.optional(directorSchema),
   notes: v.optional(v.string()),
 });
 

@@ -14,5 +14,6 @@
     "palette.lightness=60",
     "composition.speed=0.14"
   ],
+  "director": { "energy": [0.15, 0.4], "groove": [0.05, 0.45], "role": "figure" },
   "notes": "Andr ライブの「ふわふわした心地よい」。sparkle は控えめ。"
 }

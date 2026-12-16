@@ -869,6 +869,27 @@ function fixupBaseRoutes(seed, draft, catalogMap, energy) {
   draft.routes = [...survivors, ...topUp];
 }
 
+function moodTokens(words) {
+  return words
+    .join(' ')
+    .split(/[\s、,]+/u)
+    .filter(Boolean);
+}
+
+/** bake 用。CLI の通常生成と同じ語彙・抽選を使い、通信やキャッシュには触らない。 */
+export function createRecipeGenerator(catalog) {
+  const vocab = JSON.parse(readFileSync(VOCAB_PATH, 'utf8'));
+  const pool = buildPool(catalog);
+  const byId = new Map(catalog.map((def) => [def.id, def]));
+  return ({ name, mood, seed }) => {
+    const { canonicalWords } = resolveTokens(moodTokens(mood), vocab);
+    const matched = [...new Set(canonicalWords)].map((w) => vocab[w]);
+    if (!matched.length) throw new Error(name + ' に既知の mood 語がありません');
+    const { moodTagSets, moodMeans, energy } = buildMoodContext(matched);
+    return generatePatch(seed, pool, byId, moodTagSets, moodMeans, energy);
+  };
+}
+
 function main() {
   try {
     const { positional, flags } = parseArgv(process.argv.slice(2));
@@ -878,11 +899,7 @@ function main() {
       return;
     }
 
-    const moodText = positional.join(' ');
-    const tokens = moodText
-      .split(/[\s、,]+/u)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const tokens = moodTokens(positional);
     if (tokens.length === 0) usageError('mood 語を1つ以上指定してください');
 
     // --url / VJ_URL は「引数の誤り」ではなく実行時条件として扱う。

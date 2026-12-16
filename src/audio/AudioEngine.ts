@@ -128,6 +128,10 @@ export class AudioEngine {
     );
   }
 
+  get breakEnded(): boolean {
+    return this.signal.room.current.breakEnded;
+  }
+
   /** control / UI はこのスナップショットを読むだけで解析時計を進めない。 */
   getAudioState(): AudioState {
     const input = this.capture.status;

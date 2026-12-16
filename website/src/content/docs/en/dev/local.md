@@ -25,7 +25,7 @@ pnpm dev
 ## Build
 
 ```bash
-pnpm build     # tsc -b && vite build (includes type checking)
+pnpm build     # bake recipes, type-check, and build with Vite
 pnpm preview   # preview the build locally
 ```
 

@@ -11,5 +11,6 @@
     "mod0:=gamma",
     "mod0.curve=1.4"
   ],
+  "director": { "energy": [0.0, 0.2], "groove": [0.0, 0.33], "role": "ground" },
   "notes": "ほぼ黒に近い開場前。preSilenceBlack もあるが生活素材優先。"
 }

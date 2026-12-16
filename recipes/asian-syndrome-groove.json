@@ -15,5 +15,6 @@
     "palette.lightness=34",
     "composition.speed=0.42"
   ],
+  "director": { "energy": [0.5, 0.8], "groove": [0.42, 0.95], "role": "ground" },
   "notes": "アジアンシンドローム向け。DOCTOR HEAD 地下バー規模。neon intensity は抑えめ。"
 }

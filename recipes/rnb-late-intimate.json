@@ -16,5 +16,6 @@
     "palette.lightness=30",
     "composition.speed=0.2"
   ],
+  "director": { "energy": [0.24, 0.49], "groove": [0.22, 0.77], "role": "both" },
   "notes": "クラブというよりバーの R&B。天井ヤニ感で生活夜を足す。"
 }

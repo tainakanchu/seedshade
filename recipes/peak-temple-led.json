@@ -13,5 +13,6 @@
     "palette.lightness=40",
     "composition.speed=0.65"
   ],
+  "director": { "energy": [0.75, 1.0], "groove": [0.5, 1.0], "role": "figure" },
   "notes": "祝祭ピーク。このツールの美的では例外的に彩度を許す枠。"
 }

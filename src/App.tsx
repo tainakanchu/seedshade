@@ -3,10 +3,16 @@ import { AudioEngine } from './audio/AudioEngine';
 import { initDeckHost, type DeckHostHandlers } from './deck/host';
 import { openSceneDeck } from './deck/openDeck';
 import type { DeckAppState, DeckCommand } from './deck/protocol';
+import { createDirectorRuntime } from './director/runtime';
 import { Renderer } from './render/Renderer';
 import { defaultScene } from './scenes';
 import { initBridgeClient } from './synth/bridgeClient';
-import { getSynthControl, registerAudioState } from './synth/control';
+import {
+  getSynthControl,
+  registerAudioState,
+  registerDirector,
+  notifyManualLook,
+} from './synth/control';
 import { rerollPatch } from './synth/derive';
 import { inlineCatalog } from './synth/generators';
 import { getPinnedText, setPinnedText, subscribePinnedText } from './synth/pinnedText';
@@ -44,6 +50,7 @@ export function App(): React.ReactElement {
 
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [engine] = useState(() => new AudioEngine());
+  const [director] = useState(() => createDirectorRuntime(engine));
   const rendererRef = useRef<Renderer | null>(null);
 
   // Whether WebGL2 is usable. Seedshade requires it; false shows an explicit message.
@@ -64,7 +71,9 @@ export function App(): React.ReactElement {
           ? Math.min(360, Math.max(0, hue))
           : settingsRef.current.fixedHue;
       }
-      settingsRef.current = sanitizeSettings({ ...settingsRef.current, ...next });
+      const current = settingsRef.current;
+      settingsRef.current = sanitizeSettings({ ...current, ...next });
+      if (settingsRef.current.seed !== current.seed) notifyManualLook('seed の変更');
       update(next);
     },
     [update],
@@ -106,6 +115,7 @@ export function App(): React.ReactElement {
       getFixedHue: () =>
         settingsRef.current.hueMode === 'fixed' ? settingsRef.current.fixedHue : null,
       variation: variationRef.current,
+      onAudioFrame: director.tick,
     });
     renderer.start();
 
@@ -118,7 +128,18 @@ export function App(): React.ReactElement {
       unregister();
       rendererRef.current = null;
     };
-  }, [engine]);
+  }, [director, engine]);
+
+  useEffect(() => registerDirector(director.status, director.manual), [director]);
+
+  useEffect(() => {
+    if (!settings.director) return;
+    director.start(
+      settingsRef.current.seed,
+      new URLSearchParams(window.location.search).get('plan'),
+    );
+    return () => director.stop();
+  }, [director, settings.director]);
 
   useEffect(() => {
     engine.agc = settings.agc;
@@ -204,6 +225,7 @@ export function App(): React.ReactElement {
       tempoLocked: tempo.tempoLocked,
       audioRunning: engine.running,
       audioSilent: engine.silent,
+      directorEnabled: s.director,
     };
   }, [engine]);
 
@@ -263,10 +285,11 @@ export function App(): React.ReactElement {
 
   // ---- Auto-gacha: reroll the look every N bars off the tempo grid ----
   useEffect(() => {
-    if (!settings.autoGacha) return;
+    if (!settings.autoGacha || settings.director) return;
     let lastGachaBar = engine.peekFrame().barCount;
     let paused = engine.silent;
     const id = window.setInterval(() => {
+      if (settingsRef.current.director) return;
       const f = engine.peekFrame();
       if (engine.silent || paused || f.bpm <= 0) {
         // 自走した小節を復帰直後にまとめて数えない。
@@ -280,7 +303,7 @@ export function App(): React.ReactElement {
       }
     }, 100);
     return () => window.clearInterval(id);
-  }, [engine, settings.autoGacha, settings.gachaBars, reroll]);
+  }, [engine, settings.autoGacha, settings.director, settings.gachaBars, reroll]);
 
   // ---- Idle / cursor auto-hide ----
   useEffect(() => {
@@ -312,6 +335,10 @@ export function App(): React.ReactElement {
       if (isEditableTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key;
       switch (key) {
+        case 'a':
+        case 'A':
+          if (!e.repeat) applyUpdate({ director: !settingsRef.current.director });
+          break;
         case 'i':
         case 'I':
           if (!e.repeat && !panelHidden) setAudioDebug((v) => !v);
@@ -354,7 +381,7 @@ export function App(): React.ReactElement {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [update, reroll, rerollDetails, onTap, panelHidden]);
+  }, [applyUpdate, update, reroll, rerollDetails, onTap, panelHidden]);
 
   // ---- 外部 CLI からの Bridge（?bridge=1 のときだけ有効） ----
   // デッキ host は BroadcastChannel のみなので常時起動する（ネットワーク副作用なし）。
@@ -375,12 +402,13 @@ export function App(): React.ReactElement {
   return (
     <>
       <canvas id="vj-canvas-gl" ref={glCanvasRef} />
-      {audioDebug && !panelHidden && <AudioDebug engine={engine} />}
+      {audioDebug && !panelHidden && <AudioDebug engine={engine} readDirector={director.status} />}
       <ControlPanel
         hidden={panelHidden}
         faded={idle && !panelHidden}
         settings={settings}
-        update={update}
+        update={applyUpdate}
+        onDownloadDirectorLog={director.downloadLog}
         devices={devices}
         engine={engine}
         onStartAudio={() => void startAudio()}

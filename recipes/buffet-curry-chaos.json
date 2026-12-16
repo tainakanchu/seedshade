@@ -13,5 +13,6 @@
     "palette.lightness=42",
     "composition.speed=0.38"
   ],
+  "director": { "energy": [0.4, 0.68], "groove": [0.25, 0.8], "role": "figure" },
   "notes": "カレーありコーヒーありのにぎやか回。kitsch 許可ゾーン。"
 }

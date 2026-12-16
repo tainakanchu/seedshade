@@ -25,6 +25,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "scripts/analyze-wav.ts",
-    "scripts/eval-room.ts"
+    "scripts/eval-room.ts",
+    "scripts/sim-director.ts"
   ]
 }

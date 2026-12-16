@@ -25,7 +25,7 @@ pnpm dev
 ## ビルド
 
 ```bash
-pnpm build     # tsc -b && vite build（型チェック込み）
+pnpm build     # recipe を bake し、型チェックと Vite ビルドを実行
 pnpm preview   # ビルド結果をローカルで確認
 ```
 

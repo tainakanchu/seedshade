@@ -13,5 +13,6 @@
     "palette.lightness=24",
     "composition.speed=0.3"
   ],
+  "director": { "energy": [0.46, 0.77], "groove": [0.25, 0.87], "role": "ground" },
   "notes": "上海行く前の都市夜。taiwan-streetscape 固定ではなく metropolitan 寄り。"
 }

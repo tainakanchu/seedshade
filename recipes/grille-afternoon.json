@@ -14,5 +14,6 @@
     "palette.lightness=38",
     "composition.speed=0.12"
   ],
+  "director": { "energy": [0.14, 0.42], "groove": [0.05, 0.58], "role": "ground", "safe": true },
   "notes": "下町の窓格子。地（背景）として長時間置ける。"
 }

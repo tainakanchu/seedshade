@@ -14,5 +14,6 @@
     "palette.lightness=28",
     "composition.speed=0.32"
   ],
+  "director": { "energy": [0.38, 0.69], "groove": [0.3, 0.9], "role": "ground" },
   "notes": "高架の継ぎ目。quiet brutalism。低域に合わせて scroll 系より drift を小さく。"
 }
