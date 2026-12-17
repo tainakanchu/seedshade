@@ -147,6 +147,7 @@ export function AudioDebug({
                   : '運転中'}
           {' · '}
           {director.changesLastHour} 回 / 直近1時間
+          {director.warmup < 1 && ' · 立ち上がり ' + Math.floor(director.warmup * 100) + '%'}
           {director.top.map(({ name, score }, i) => (
             <span key={name}>
               <br />

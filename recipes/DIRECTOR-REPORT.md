@@ -21,7 +21,7 @@
 | --- | --- |
 | 音の強さ | イベント全体の energy 50%、会場内の venueEnergy 14%、groove 22%、density 10%、brightness 4%。高域は 0.15 で頭打ち。反復の推定を外しても別の特徴が残るよう配分 |
 | モード | GROOVE は +0.012、PEAK は +0.024。離散モードの切り替わりだけでは画を替えない |
-| 初動と安定化 | 履歴0〜60秒は 0.2 から観測値に重みを移し、有音履歴が30秒未満なら phase 内の safe を優先。20秒の平滑化を追加し、無音と入力異常は平滑化の履歴をリセット |
+| 初動と安定化 | room.energy はイベント全体の音量幅に対する位置で、開始直後は幅が狭く静かな曲でも0.8〜0.9になる。そこで有音（無音・入力異常を除く）で聴いた累計秒を数え、重み (累計/2400秒)² で開幕の想定0.25から観測値へ移す。20分で約0.25、40分で観測値のみ。1回の観測で数えるのは5秒までで、イベント中は戻さない。有音履歴が30秒未満なら phase 内の safe を優先。20秒の平滑化を追加し、無音と入力異常は平滑化の履歴をリセット |
 | 候補スコア | energy と groove の範囲外への距離と範囲中心への距離を使用。直近4種を 0.20 / 0.12 / 0.07 / 0.03 減点。seed 付きの小さな加点で近い候補を散らす |
 | 地 | 最低180秒、最大600秒を目安にする。音の強さを理由に早めるには、今の地との距離が0.20超かつ別候補で0.08超改善。別候補が少ないときに頻繁に替わることを抑える |
 | 図 | 約60〜120秒、挿入間隔は最低20分。相性と地への戻り枠を確保してから挿入 |
@@ -98,33 +98,33 @@ node scripts/sim-director.ts /tmp/seedshade-auto-event.csv --plan evening > /tmp
 
 | 区間（分） | ラベル | 台本なし 平均 energy | evening 平均 energy | 台本なしの表示順 | evening の表示順 |
 | --- | --- | ---: | ---: | --- | --- |
-| 0.00–22.14 | Ambient | 0.357 | 0.261 | dawn-afterhours-road → nora-lofi-transit → doors-pre-silence → typhoon-edge → grille-afternoon → scooter-slip-humid | dawn-afterhours-road → tadayou-sway-floor → ambient-harbor-black → summer-coast-refresh → break-humidity-hold → tadayou-sway-floor |
-| 22.14–29.30 | PostRock | 0.602 | 0.422 | scooter-slip-humid → mandopop-soft-pink → dnb-tunnel-draft → shanghai-edge-prep | tadayou-sway-floor → night-market-curtain → tadayou-sway-floor |
-| 29.30–44.63 | J-POP | 0.786 | 0.409 | shanghai-edge-prep → hard-house-skeleton → typhoon-edge → hard-house-skeleton → dnb-tunnel-draft | tadayou-sway-floor → summer-coast-refresh → tadayou-sway-floor |
-| 44.63–60.28 | House | 0.665 | 0.396 | dnb-tunnel-draft → bus-jacquard-day → asian-syndrome-groove → hard-house-skeleton | tadayou-sway-floor → andor-floaty-stage → tadayou-sway-floor → summer-coast-refresh → asian-syndrome-groove |
-| 60.28–70.51 | Trance | 0.681 | 0.639 | hard-house-skeleton → scooter-slip-humid → typhoon-edge → scooter-slip-humid | asian-syndrome-groove → buffet-curry-chaos → asian-syndrome-groove |
-| 70.51–88.17 | DnB | 0.698 | 0.622 | scooter-slip-humid → dnb-tunnel-draft → shanghai-edge-prep → asian-syndrome-groove → typhoon-edge | asian-syndrome-groove → scooter-slip-humid → nora-lofi-transit → scooter-slip-humid |
-| 88.17–103.12 | Hardcore | 0.756 | 0.659 | typhoon-edge → asian-syndrome-groove → dnb-tunnel-draft → hard-house-skeleton | scooter-slip-humid → buffet-curry-chaos → scooter-slip-humid → asian-syndrome-groove |
-| 103.12–104.12 | SILENCE | 0.790 | 0.650 | hard-house-skeleton | asian-syndrome-groove |
-| 104.12–119.38 | R&B | 0.366 | 0.290 | hard-house-skeleton → ambient-sumi-breath → night-market-curtain → ambient-sumi-breath → hard-house-viaduct | asian-syndrome-groove → doors-pre-silence → rnb-late-intimate → bus-jacquard-day → rnb-late-intimate |
-| 119.38–125.23 | Jazz | 0.419 | 0.341 | hard-house-viaduct → rnb-late-intimate | rnb-late-intimate → mandopop-soft-pink |
-| 125.23–128.60 | Ambient | 0.151 | 0.145 | rnb-late-intimate → doors-pre-silence | mandopop-soft-pink → doors-pre-silence |
+| 0.00–22.14 | Ambient | 0.240 | 0.167 | dawn-afterhours-road → buffet-tea-afternoon → fluorescent-domestic → rnb-late-intimate → fluorescent-domestic | dawn-afterhours-road → break-humidity-hold → ambient-harbor-black → mandopop-soft-pink → ambient-harbor-black |
+| 22.14–29.30 | PostRock | 0.220 | 0.215 | fluorescent-domestic | ambient-harbor-black → tadayou-sway-floor |
+| 29.30–44.63 | J-POP | 0.591 | 0.408 | fluorescent-domestic → nora-lofi-transit → shanghai-edge-prep → hard-house-skeleton → typhoon-edge | tadayou-sway-floor → summer-coast-refresh → tadayou-sway-floor → night-market-curtain |
+| 44.63–60.28 | House | 0.793 | 0.404 | typhoon-edge → hard-house-skeleton → hard-house-viaduct → dnb-tunnel-draft | night-market-curtain → tadayou-sway-floor → summer-coast-refresh → scooter-slip-humid |
+| 60.28–70.51 | Trance | 0.702 | 0.664 | dnb-tunnel-draft → scooter-slip-humid → peak-temple-led → scooter-slip-humid | scooter-slip-humid → buffet-curry-chaos → scooter-slip-humid |
+| 70.51–88.17 | DnB | 0.743 | 0.607 | scooter-slip-humid → hard-house-skeleton → shanghai-edge-prep → peak-temple-led → shanghai-edge-prep | scooter-slip-humid → asian-syndrome-groove → nora-lofi-transit → scooter-slip-humid → buffet-curry-chaos → scooter-slip-humid |
+| 88.17–103.12 | Hardcore | 0.847 | 0.663 | shanghai-edge-prep → dnb-tunnel-draft → hard-house-skeleton → dnb-tunnel-draft | scooter-slip-humid → asian-syndrome-groove → scooter-slip-humid → asian-syndrome-groove |
+| 103.12–104.12 | SILENCE | 0.885 | 0.650 | dnb-tunnel-draft | asian-syndrome-groove |
+| 104.12–119.38 | R&B | 0.366 | 0.280 | dnb-tunnel-draft → ambient-sumi-breath → night-market-curtain → ambient-sumi-breath → hard-house-viaduct | asian-syndrome-groove → doors-pre-silence → mandopop-soft-pink → doors-pre-silence → nora-lofi-transit |
+| 119.38–125.23 | Jazz | 0.419 | 0.359 | hard-house-viaduct → rnb-late-intimate | nora-lofi-transit → huandao-climb |
+| 125.23–128.60 | Ambient | 0.151 | 0.176 | rnb-late-intimate → doors-pre-silence | huandao-climb → doors-pre-silence |
 
 | 集計 | 台本なし | evening |
 | --- | ---: | ---: |
-| Recipe の選択・変更（初回を含む） | 32（14.93回/時） | 28（13.06回/時） |
-| 細部の変更 | 6 | 10 |
+| Recipe の選択・変更（初回を含む） | 28（13.06回/時） | 28（13.06回/時） |
+| 細部の変更 | 10 | 10 |
 | 合計 | 38（17.73回/時） | 38（17.73回/時） |
 | 任意の直近60分の最大 | 19 | 19 |
 | 無音区間（103.12〜104.12分）の変更 | 0 | 0 |
 
-台本なしでは DnB と Hardcore の両区間で `dnb-tunnel-draft`（中央値0.885）が選ばれ、Hardcore では `hard-house-skeleton`（0.790）も出ました。Jazz と R&B は平均で0.42以下、終盤 Ambient は0.15付近でした。台本ありでは、録音中に「漂ウ水」と「日常・街並み」までが動作します。DnB と Hardcore は中〜高 energy の街並みが中心で、DnB 専用の候補を含む「熱量・都市」は録音の範囲外です。
+台本なしの開幕 Ambient は中央値0.37以下の recipe だけで、PostRock まで静かな画が続きます。立ち上がりの補正がない版では、この区間で `doors-pre-silence`（0.100）と `typhoon-edge`（0.690）・`scooter-slip-humid`（0.680）を3分ごとに行き来し、PostRock で `dnb-tunnel-draft`（0.885）も出ていました。J-POP で0.41から0.79へ上がり、House 以降は `dnb-tunnel-draft`、`peak-temple-led`（0.875）、`hard-house-skeleton`（0.790）が中心です。R&B と Jazz は平均0.42以下、終盤 Ambient は0.15付近に戻ります。台本ありでは、録音中に「漂ウ水」と「日常・街並み」までが動作します。DnB と Hardcore は中〜高 energy の街並みが中心で、DnB 専用の候補を含む「熱量・都市」は録音の範囲外です。
 
 補足として合成の特徴量で7時間分を進め、5 phase すべてで recipe を選び、390分以降も余韻 phase が続くことを確認しました。合成入力では recipe の選択・変更が66回、細部を含めた直近60分の最大は18回でした。
 
 ## (e) 実機で確認すること
 
-- 開幕 Ambient と J-POP にも高 energy の画が出ました。静かな開幕を守りたいときは、会場の流れに合わせて開幕 phase の候補を絞ると管理しやすくなります。
+- 立ち上がりの約40分は音の強さを控えめに見ます。17〜47分の単独の DJ ミックス（ダンス中心）4本では、台本なしでも中央値0.65以上の recipe は出ず、最高は0.28〜0.57でした。大きな音から始まる会場では、開幕 phase の候補や `energyBias` で補います。
 - テンポの倍半分取りや、実際の音楽の小節頭とテンポグリッドのずれは CSV から確認できません。フェード開始が会場の音に合うかを短いリハーサルで確認します。
 - ブラウザのマイク入力がデジタルの完全ゼロになると、既存の AudioCapture が15秒で入力異常として扱います。長い休符で想定外の退避をしないか、ミュート・切断・復帰を含めて実機で試します。
 - Chromium では全36本を描画し、退避用の3本は無音テクスチャと合成音テクスチャの両方で非一様な画が出ることを確認しました。暗い画の視認性、クロスフェード中の負荷、発熱や省電力設定を含む6〜7時間の連続投影は本番 PC と16:9のプロジェクターで確認します。

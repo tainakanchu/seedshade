@@ -71,6 +71,7 @@ describe('Director と手動 Patch の優先順位', () => {
         waitingForBar: false,
         sheltered: false,
         changesLastHour: 0,
+        warmup: 1,
         top: [],
       }),
       manual,

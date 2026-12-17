@@ -17,6 +17,14 @@ export const ERROR_DELAY = 15;
 export const MANUAL_PAUSE = 300;
 // 直近 60 分で平均 3 分に 1 回以内。細部も含め、最後の 1 枠は退避用。
 export const HOURLY_LIMIT = 20;
+// room.energy はイベント全体の音量幅に対する位置。開始直後は幅が狭く、静かな曲でも高く出る。
+// 有音で聴いた累計が WARMUP_SEC に達するまで、観測値を開幕の想定 ENERGY_PRIOR へ寄せる。
+// 重みは累計の二乗。序盤の 20 分は想定寄り、40 分で観測値のみ。合成イベントの開幕 Ambient
+// （約 22 分）を静かに保ち、House 以降のピークを潰さない長さに合わせた。
+export const WARMUP_SEC = 2400;
+export const ENERGY_PRIOR = 0.25;
+// 観測の間が空いても、1 回に数える有音時間はこれまで。
+const HEARD_STEP_MAX = 5;
 
 export interface DirectorAudio {
   silent: boolean;
@@ -59,6 +67,9 @@ export interface DirectorState {
   top: Candidate[];
   target: number;
   observedAt: number | null;
+  /** 有音（無音・入力異常を除く）で観測した累計秒。イベント中は戻さない。 */
+  heardSeconds: number;
+  heardAt: number | null;
 }
 
 export interface Action {
@@ -93,7 +104,14 @@ export function createDirector(recipes: readonly Recipe[], plan?: Plan): Directo
     top: [],
     target: 0,
     observedAt: null,
+    heardSeconds: 0,
+    heardAt: null,
   };
+}
+
+/** 0〜1。音の強さを観測値に任せる割合。有音の累計に対して二乗で増える。 */
+export function warmupProgress(state: Pick<DirectorState, 'heardSeconds'>): number {
+  return clamp01(state.heardSeconds / WARMUP_SEC) ** 2;
 }
 
 /** 手動の画を細部引き直しや図からの復帰で上書きしない。 */
@@ -158,7 +176,7 @@ export function decide(
   const grounds = phaseGrounds.length ? phaseGrounds : fallback;
   const failed = room.mode === 'INPUT_ERROR';
   // イベント全体を軸に直近の音量を混ぜる。拍を拾い損ねても音量・密度は残る。
-  // 開始直後の短い履歴は控えめに。高域の小さな比率は 15% で頭打ちにする。
+  // 高域の小さな比率は 15% で頭打ちにする。
   // 離散モードは加点だけ。変化量は range の細かな調整より小さくする。
   const modeBias = room.mode === 'PEAK' ? 0.024 : room.mode === 'GROOVE' ? 0.012 : 0;
   const energy =
@@ -168,9 +186,14 @@ export function decide(
     0.22 * room.groove +
     0.1 * room.density +
     0.04 * clamp01(room.brightness / 0.15);
-  const instant = clamp01(
-    0.2 + (energy - 0.2) * clamp01(room.historySeconds / 60) + (phase?.energyBias ?? 0),
-  );
+  const heard = !audio.silent && !failed;
+  const heardSeconds =
+    state.heardSeconds +
+    (heard && state.heardAt !== null
+      ? Math.min(Math.max(0, now - state.heardAt), HEARD_STEP_MAX)
+      : 0);
+  const w = warmupProgress({ heardSeconds });
+  const instant = clamp01(ENERGY_PRIOR + (energy - ENERGY_PRIOR) * w + (phase?.energyBias ?? 0));
   // 30 秒窓にも残る曲間の落ち込みを少し丸める。無音と入力断の古い値は引き継がない。
   const target =
     state.observedAt === null
@@ -179,7 +202,9 @@ export function decide(
   const next: DirectorState = {
     ...state,
     target,
-    observedAt: audio.silent || failed ? null : now,
+    observedAt: heard ? now : null,
+    heardSeconds,
+    heardAt: heard ? now : null,
     phase: phase ? (phase.title ?? String(phases!.indexOf(phase) + 1)) : '全候補',
     errorSince: failed ? (state.errorSince ?? now) : null,
     changes: state.changes.filter((t) => now - t < 3600),

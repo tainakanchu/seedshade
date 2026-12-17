@@ -4,7 +4,7 @@ import { varySceneDetails } from '../deck/variations';
 import { getSynthControl, proposeDirectorPatch } from '../synth/control';
 import { inlineCatalog } from '../synth/generators';
 import { createRngStream } from '../synth/rng';
-import { createDirector, decide, pauseDirector, type DirectorState } from './core';
+import { createDirector, decide, pauseDirector, warmupProgress, type DirectorState } from './core';
 import { loadLibrary, type Library } from './library';
 import { createDirectorLog, type DirectorLogEntry } from './log';
 import type { DirectorStatus } from './status';
@@ -26,6 +26,7 @@ const IDLE_STATUS: DirectorStatus = {
   waitingForBar: false,
   sheltered: false,
   changesLastHour: 0,
+  warmup: 0,
   top: [],
 };
 
@@ -117,6 +118,7 @@ export function createDirectorRuntime(engine: AudioEngine) {
         waitingForBar,
         sheltered: state.sheltered,
         changesLastHour: state.changes.filter((t) => time - t < 3600).length,
+        warmup: warmupProgress(state),
         top: state.top,
       };
     },

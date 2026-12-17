@@ -11,5 +11,7 @@ export interface DirectorStatus {
   waitingForBar: boolean;
   sheltered: boolean;
   changesLastHour: number;
+  /** 0〜1。音の強さを観測値に任せる割合。開始直後は控えめな想定に寄せる。 */
+  warmup: number;
   top: Candidate[];
 }

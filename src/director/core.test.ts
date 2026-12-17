@@ -12,7 +12,11 @@ import {
   MANUAL_PAUSE,
   MAX_GROUND,
   MIN_GROUND,
+  WARMUP_SEC,
+  ENERGY_PRIOR,
+  warmupProgress,
   type DirectorAudio,
+  type DirectorState,
 } from './core';
 import type { Plan, Recipe } from './schema';
 
@@ -36,7 +40,9 @@ const audio: DirectorAudio = {
 };
 const failed: DirectorAudio = { silent: true, room: { ...OPEN_ROOM, mode: 'INPUT_ERROR' } };
 const fixedRng = () => 0.5;
-function step(state = createDirector(recipes), now = 0, sound = audio) {
+// 立ち上がりを終えた状態を既定にし、滞在や退避の規則だけを確かめる。
+const warm = (state: DirectorState): DirectorState => ({ ...state, heardSeconds: WARMUP_SEC });
+function step(state = warm(createDirector(recipes)), now = 0, sound = audio) {
   return decide(state, sound, now, fixedRng);
 }
 const inPlay = () => step().nextState;
@@ -138,7 +144,7 @@ describe('Director の退避と優先順位', () => {
   });
 
   it('直近の recipe に減点し、同じ入力・seed で同じ順位を返す', () => {
-    const state = { ...createDirector(recipes), recent: ['a'] };
+    const state = { ...warm(createDirector(recipes)), recent: ['a'] };
     expect(step(state).action?.name).toBe('b');
     const snapshot = structuredClone(state);
     const rng = createRngStream('test', 'director').at;
@@ -157,11 +163,56 @@ describe('Director の退避と優先順位', () => {
         { fromMin: 3, toMin: 6, pool: ['b'] },
       ],
     };
-    const start = step(createDirector(recipes, plan));
+    const start = step(warm(createDirector(recipes, plan)));
     expect(start.action?.name).toBe('a');
     expect(step(start.nextState, 179).action).toBeNull();
     expect(step(start.nextState, 180).action).toMatchObject({ name: 'b', reason: '時間帯の変更' });
-    expect(step(createDirector(recipes, plan), 900).action?.name).toBe('b');
+    expect(step(warm(createDirector(recipes, plan)), 900).action?.name).toBe('b');
     expect(step({ ...start.nextState, errorSince: 180 }, 195, failed).action?.name).toBe('safe');
+  });
+});
+
+describe('Director の立ち上がり', () => {
+  const loud: DirectorAudio = {
+    silent: false,
+    room: {
+      ...OPEN_ROOM,
+      energy: 0.9,
+      venueEnergy: 0.9,
+      density: 0.9,
+      groove: 0.9,
+      brightness: 0.15,
+    },
+  };
+  // 1 秒ごとに観測し、最後の target を返す。
+  function run(state: DirectorState, from: number, to: number, sound: DirectorAudio) {
+    for (let sec = from; sec < to; sec++) state = step(state, sec, sound).nextState;
+    return state;
+  }
+
+  it('開始直後は大きな room.energy でも開幕の想定に寄せる', () => {
+    const early = run(createDirector(recipes), 0, 120, loud);
+    expect(early.heardSeconds).toBe(119);
+    expect(Math.abs(early.target - ENERGY_PRIOR)).toBeLessThan(0.02);
+    expect(early.current).toBe('safe');
+  });
+
+  it('有音の累計が立ち上がり時間に達すると観測値に従う', () => {
+    const state = run(createDirector(recipes), 0, WARMUP_SEC + 60, loud);
+    expect(warmupProgress(state)).toBe(1);
+    expect(state.target).toBeGreaterThan(0.85);
+  });
+
+  it('無音・入力異常は累計を進めず、間が空いても 1 回 5 秒までしか数えない', () => {
+    let state = run(createDirector(recipes), 0, 11, loud);
+    expect(state.heardSeconds).toBe(10);
+    state = run(state, 11, 600, { ...loud, silent: true });
+    state = run(state, 600, 700, failed);
+    expect(state.heardSeconds).toBe(10);
+    state = step(state, 700, loud).nextState;
+    expect(state.heardSeconds).toBe(10);
+    state = step(state, 1000, loud).nextState;
+    expect(state.heardSeconds).toBe(15);
+    expect(pauseDirector(state, 1000).heardSeconds).toBe(15);
   });
 });
