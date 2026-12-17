@@ -12,5 +12,6 @@
     "palette.lightness=58",
     "composition.speed=0.1"
   ],
+  "director": { "energy": [0.1, 0.34], "groove": [0.0, 0.48], "role": "ground" },
   "notes": "開場前の白。flicker を上げすぎない（生活感であってホラーにしない）。"
 }

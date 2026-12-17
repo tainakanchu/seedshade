@@ -333,7 +333,8 @@ export function DeckApp(): React.ReactElement {
     [postRequest],
   );
 
-  const autoMode: AutoMode = autoOn ? autoKind : 'off';
+  const directorEnabled = shared?.app?.directorEnabled === true;
+  const autoMode: AutoMode = autoOn && !directorEnabled ? autoKind : 'off';
 
   const onAdvance = useCallback(
     (slot: number): void => {
@@ -1465,7 +1466,9 @@ export function DeckApp(): React.ReactElement {
       {bankSaveWarning ? <div className="deck-banner warn">{bankSaveWarning}</div> : null}
       {bankExportError ? <div className="deck-banner warn">{bankExportError}</div> : null}
       {bankImportError ? <div className="deck-banner warn">{bankImportError}</div> : null}
-      {audioPaused && autoOn ? (
+      {directorEnabled && autoOn ? (
+        <div className="deck-banner warn">Auto Director が自動送りを担当しています。</div>
+      ) : audioPaused && autoOn ? (
         <div className="deck-banner warn">音声入力を待っています。自動送りは一時停止中です。</div>
       ) : waitingForTempo ? (
         <div className="deck-banner warn">bars オートは tempo LOCK が必要です — 待機中</div>

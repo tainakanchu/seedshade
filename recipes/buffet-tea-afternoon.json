@@ -12,5 +12,6 @@
     "palette.lightness=62",
     "composition.speed=0.22"
   ],
+  "director": { "energy": [0.15, 0.42], "groove": [0.05, 0.55], "role": "ground" },
   "notes": "BUFFFFFFFET 開場〜お茶タイム。和柄は japan タグだが「お茶会」の生活感に寄せる。"
 }

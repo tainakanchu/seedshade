@@ -20,5 +20,6 @@
     "palette.lightness=18",
     "composition.speed=0.16"
   ],
+  "director": { "energy": [0.24, 0.52], "groove": [0.15, 0.68], "role": "figure" },
   "notes": "夜市の入口。brakeLightRain は赤味が乗りやすいので lightness を抑える。"
 }

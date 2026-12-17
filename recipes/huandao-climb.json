@@ -14,5 +14,6 @@
     "palette.lightness=44",
     "composition.speed=0.22"
   ],
+  "director": { "energy": [0.2, 0.47], "groove": [0.1, 0.6], "role": "ground" },
   "notes": "獲得標高の記憶。effortful だが速度は抑えめ（実走は遅いはず）。"
 }

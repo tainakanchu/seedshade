@@ -90,12 +90,14 @@ export function handleDeckRequest(
   // Deck のポーリングと無音入りが前後したときも、メイン窓で発火を防ぐ。
   if (req.automatic) {
     const app = handlers.getAppState();
-    if (!app.audioRunning || app.audioSilent) {
+    if (app.directorEnabled || !app.audioRunning || app.audioSilent) {
       post({
         kind: 'deck:result',
         ok: false,
         label: req.label,
-        issues: ['無音のため自動送りを停止中'],
+        issues: [
+          app.directorEnabled ? 'Auto Director が自動送りを担当中' : '無音のため自動送りを停止中',
+        ],
       });
       return;
     }

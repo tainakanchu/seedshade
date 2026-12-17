@@ -287,6 +287,32 @@ function loadCatalog(url, refreshCache) {
   return { ok: true, catalog };
 }
 
+/** CLI と bake の両方で同じ順に差分を適用し、最後に検証する。 */
+export function applyRecipeTweaks(recipe, basePatch, catalogArray, vjTweak, vjGen) {
+  const catalogMap = new Map(catalogArray.map((def) => [def.id, def]));
+  const draft = structuredClone(basePatch);
+  const currentIds = new Set(draft.operators.map((op) => op.id));
+  const errors = [];
+
+  for (const raw of recipe.tweaks) {
+    const change = vjTweak.classifyChange(raw);
+    if (change.error) {
+      errors.push(change.error);
+      continue;
+    }
+    vjTweak.applyChange(raw, change, draft, currentIds, catalogMap, errors);
+  }
+
+  // operator の差し替え・削除で実在しなくなった route を掃除する（黙って消さない）。
+  vjTweak.reconcileRoutes(draft, catalogMap);
+  vjTweak.runPatchLevelChecks(draft, catalogMap, errors);
+  // vj-gen.mjs 側のフルの検証（ステージ順まで見る、runPatchLevelChecks の上位互換）を
+  // 最終安全網として重ねる。
+  errors.push(...vjGen.validatePatchLocal(draft, catalogArray));
+
+  return { draft, errors };
+}
+
 async function cmdApply(name, flags) {
   if (!name) usageError('apply には recipe 名を1つ指定してください');
 
@@ -366,33 +392,13 @@ async function cmdApply(name, flags) {
     return;
   }
   const catalogArray = catalogLoad.catalog;
-  const catalogMap = new Map(catalogArray.map((def) => [def.id, def]));
 
   // --- 3) vj-tweak.mjs / vj-gen.mjs の純粋関数を動的 import ---
   // list / show では絶対に読み込まない（apply の中でだけ import する）。
   const vjTweak = await import(pathToFileURL(VJ_TWEAK_PATH).href);
   const vjGen = await import(pathToFileURL(VJ_GEN_PATH).href);
 
-  // --- 4) draft = base patch + tweaks（vj-tweak.mjs main() の逐次適用ループと同じ形） ---
-  const draft = structuredClone(basePatch);
-  const currentIds = new Set(draft.operators.map((op) => op.id));
-  const errors = [];
-
-  for (const raw of recipe.tweaks) {
-    const change = vjTweak.classifyChange(raw);
-    if (change.error) {
-      errors.push(change.error);
-      continue;
-    }
-    vjTweak.applyChange(raw, change, draft, currentIds, catalogMap, errors);
-  }
-
-  // operator の差し替え・削除で実在しなくなった route を掃除する（黙って消さない）。
-  vjTweak.reconcileRoutes(draft, catalogMap);
-  vjTweak.runPatchLevelChecks(draft, catalogMap, errors);
-  // vj-gen.mjs 側のフルの検証（ステージ順まで見る、runPatchLevelChecks の上位互換）を
-  // 最終安全網として重ねる。
-  errors.push(...vjGen.validatePatchLocal(draft, catalogArray));
+  const { draft, errors } = applyRecipeTweaks(recipe, basePatch, catalogArray, vjTweak, vjGen);
 
   if (errors.length > 0) {
     jsonOut({ ok: false, issues: errors });

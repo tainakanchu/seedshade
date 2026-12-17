@@ -15,5 +15,6 @@
     "palette.lightness=52",
     "composition.speed=0.12"
   ],
+  "director": { "energy": [0.15, 0.4], "groove": [0.05, 0.52], "role": "figure" },
   "notes": "深夜コンビニの冷ケース。お茶会のブレイク・MC 中向き。"
 }

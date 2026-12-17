@@ -25,7 +25,7 @@ pnpm dev
 ## 建置
 
 ```bash
-pnpm build     # tsc -b && vite build（包含型別檢查）
+pnpm build     # 預先產生 recipe、檢查型別並用 Vite 建置
 pnpm preview   # 在本機確認建置結果
 ```
 

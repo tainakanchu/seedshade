@@ -14,5 +14,6 @@
     "palette.lightness=52",
     "composition.speed=0.18"
   ],
+  "director": { "energy": [0.18, 0.44], "groove": [0.08, 0.62], "role": "both" },
   "notes": "甜約翰 / MANDARK 帯。派手にせず甘い。彩度は 35 超えない。"
 }

@@ -13,5 +13,6 @@
     "palette.lightness=36",
     "composition.speed=0.28"
   ],
+  "director": { "energy": [0.3, 0.57], "groove": [0.25, 0.76], "role": "figure" },
   "notes": "東アジアのカラオケ部屋残光。cheapness 上げすぎでゲーミングにしない。"
 }

@@ -15,5 +15,6 @@
     "palette.lightness=32",
     "composition.speed=0.35"
   ],
+  "director": { "energy": [0.38, 0.65], "groove": [0.24, 0.79], "role": "figure" },
   "notes": "旧台東駅の市集。cheapLed の dropout は少しだけ＝安い看板感。"
 }

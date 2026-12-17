@@ -12,5 +12,6 @@
     "palette.lightness=64",
     "composition.speed=0.22"
   ],
+  "director": { "energy": [0.23, 0.52], "groove": [0.1, 0.63], "role": "ground" },
   "notes": "環島の海岸・回帰線。昼の漂ウ前半。"
 }

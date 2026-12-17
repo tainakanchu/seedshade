@@ -22,5 +22,6 @@
     "mod0:=gamma",
     "mod0.curve=1.65"
   ],
+  "director": { "energy": [0.18, 0.45], "groove": [0.08, 0.6], "role": "both" },
   "notes": "夜市の手前の騎楼。gamma は crush 側（>1）に振らないと街灯で白飛びしやすい。X の台東夜市集・環島夜道の記憶向け。"
 }

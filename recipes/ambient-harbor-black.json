@@ -14,5 +14,6 @@
     "palette.lightness=22",
     "composition.speed=0.08"
   ],
+  "director": { "energy": [0.0, 0.2], "groove": [0.0, 0.35], "role": "both" },
   "notes": "セットの最静。route amount を手で上げない。"
 }

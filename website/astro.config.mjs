@@ -98,6 +98,11 @@ export default defineConfig({
           translations: { en: "Performing live", "zh-TW": "現場演出" },
           items: [
             {
+              slug: "live/auto-director",
+              label: "Auto Director（無人運転）",
+              translations: { en: "Auto Director", "zh-TW": "Auto Director（自動演出）" },
+            },
+            {
               slug: "live/scene-deck",
               label: "Scene Deck（別窓ポン出し）",
               translations: { en: "Scene Deck", "zh-TW": "Scene Deck（另開視窗切換）" },

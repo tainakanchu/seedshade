@@ -13,5 +13,6 @@
     "palette.lightness=28",
     "composition.speed=0.1"
   ],
+  "director": { "energy": [0.12, 0.38], "groove": [0.05, 0.58], "role": "ground" },
   "notes": "現場の床。即物的で「機材感」。美的傾向の PA 条項直球。"
 }

@@ -37,6 +37,15 @@ export function buildSceneBank(
   return scenes;
 }
 
+/** 無人運転の細部変更は、バンクで最も弱い変化（V1）を一枚だけ作る。 */
+export function varySceneDetails(
+  base: VisualPatch,
+  seed: string,
+  catalog: InlineGeneratorCatalog,
+): VisualPatch {
+  return buildScene(base, seed, catalog, DECK_META_CATALOG, 1).patch;
+}
+
 function buildScene(
   base: VisualPatch,
   bankSeed: string,

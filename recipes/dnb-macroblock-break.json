@@ -11,5 +11,6 @@
     "palette.lightness=20",
     "composition.speed=0.25"
   ],
+  "director": { "energy": [0.42, 0.72], "groove": [0.3, 0.88], "role": "figure" },
   "notes": "ブレイクで一度速度を落とす。drop 後に dnb-tunnel-draft へ slow 遷移。"
 }

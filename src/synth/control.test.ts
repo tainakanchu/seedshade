@@ -5,6 +5,8 @@ import {
   patchWithText,
   patchWithTextAll,
   registerSynthControl,
+  proposeDirectorPatch,
+  registerDirector,
   type SynthControlBackend,
   type SynthControlState,
 } from './control';
@@ -50,6 +52,45 @@ afterEach(() => {
   unregister?.();
   unregister = null;
   setPinnedText(null);
+});
+
+describe('Director と手動 Patch の優先順位', () => {
+  it('手動 Patch の受理で休止を通知し、Director 自身は slow で送る', () => {
+    const { b, proposePatch } = backend(patch());
+    unregister = registerSynthControl(b);
+    const manual = vi.fn();
+    const unregisterDirector = registerDirector(
+      () => ({
+        enabled: true,
+        plan: null,
+        phase: '全候補',
+        currentRecipe: 'test',
+        elapsedSec: 0,
+        paused: false,
+        pauseRemainingSec: 0,
+        waitingForBar: false,
+        sheltered: false,
+        changesLastHour: 0,
+        warmup: 1,
+        top: [],
+      }),
+      manual,
+    );
+    try {
+      const control = getSynthControl();
+      expect(control.getState().director?.currentRecipe).toBe('test');
+      expect(proposeDirectorPatch(patch()).ok).toBe(true);
+      expect(proposePatch).toHaveBeenLastCalledWith(patch(), 'slow');
+      expect(manual).not.toHaveBeenCalled();
+      proposePatch.mockReturnValueOnce({ ok: false, issues: ['invalid'] });
+      expect(control.proposePatch(patch()).ok).toBe(false);
+      expect(manual).not.toHaveBeenCalled();
+      expect(control.proposePatch(patch()).ok).toBe(true);
+      expect(manual).toHaveBeenCalledExactlyOnceWith('Patch 送信');
+    } finally {
+      unregisterDirector();
+    }
+  });
 });
 
 describe('synth/control text helpers', () => {

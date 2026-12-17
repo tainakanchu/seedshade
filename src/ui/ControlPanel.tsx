@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AudioEngine, AudioState } from '../audio/AudioEngine';
 import { openSceneDeck } from '../deck/openDeck';
+import type { DirectorStatus } from '../director/status';
 import {
   dbToFraction,
   INITIAL_CLIP_LATCH,
@@ -27,6 +28,7 @@ interface ControlPanelProps {
   /** Select an input device; live capture is restarted on it automatically. */
   onSelectDevice: (deviceId: string) => void;
   onToggleFullscreen: () => void;
+  onDownloadDirectorLog: () => void;
   /** Reroll the look-gacha seed to a fresh random value. */
   onReroll: () => void;
   /**
@@ -101,9 +103,16 @@ function useAudioState(engine: AudioEngine): AudioState {
   return audio;
 }
 
-export function AudioDebug({ engine }: { engine: AudioEngine }): React.ReactElement {
+export function AudioDebug({
+  engine,
+  readDirector,
+}: {
+  engine: AudioEngine;
+  readDirector: () => DirectorStatus;
+}): React.ReactElement {
   const audio = useAudioState(engine);
   const { input, room } = audio;
+  const director = readDirector();
   return (
     <output className="audio-debug">
       <strong>
@@ -120,6 +129,33 @@ export function AudioDebug({ engine }: { engine: AudioEngine }): React.ReactElem
       onsets {room.onsets}/s · density {room.density.toFixed(2)} · groove {room.groove.toFixed(2)}
       <br />
       bass {room.bassRatio.toFixed(2)} · bright {room.brightness.toFixed(2)}
+      <br />
+      <strong>Director {director.enabled ? 'ON' : 'OFF'}</strong>
+      {director.enabled && (
+        <>
+          {' · '}
+          {director.phase} · {director.currentRecipe ?? '選択待ち'}
+          <br />
+          {director.paused
+            ? '手動休止 ' + director.pauseRemainingSec + ' 秒'
+            : director.sheltered
+              ? '退避中'
+              : director.waitingForBar
+                ? '小節頭待ち'
+                : audio.silent
+                  ? '入力待ち'
+                  : '運転中'}
+          {' · '}
+          {director.changesLastHour} 回 / 直近1時間
+          {director.warmup < 1 && ' · 立ち上がり ' + Math.floor(director.warmup * 100) + '%'}
+          {director.top.map(({ name, score }, i) => (
+            <span key={name}>
+              <br />
+              {i + 1}. {name}　{score.toFixed(3)}
+            </span>
+          ))}
+        </>
+      )}
     </output>
   );
 }
@@ -136,6 +172,7 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
     onRefreshDevices,
     onSelectDevice,
     onToggleFullscreen,
+    onDownloadDirectorLog,
     onReroll,
     onRerollDetails,
     onTap,
@@ -545,8 +582,30 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
 
       <div className="row">
         <div className="row-label">
+          <span>Auto Director</span>
+        </div>
+        <div className="btn-row">
+          <button
+            type="button"
+            className={'btn toggle' + (settings.director ? ' on' : '')}
+            aria-label="Auto Director"
+            aria-pressed={settings.director}
+            onClick={() => update({ director: !settings.director })}
+          >
+            {settings.director ? 'On' : 'Off'}
+          </button>
+          <button type="button" className="btn" onClick={onDownloadDirectorLog}>
+            判断ログ JSON
+          </button>
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="row-label">
           <span>🎲 Auto-gacha</span>
-          <span className="row-value">every {settings.gachaBars} bars</span>
+          <span className="row-value">
+            {settings.director ? 'Director 優先' : 'every ' + settings.gachaBars + ' bars'}
+          </span>
         </div>
         <div className="btn-row">
           <button
@@ -587,8 +646,8 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
 
       <div className="cheats">
         <kbd>H</kbd> panel · <kbd>F</kbd> fullscreen · <kbd>B</kbd> background · <kbd>R</kbd> reroll
-        · <kbd>D</kbd> reroll details · <kbd>S</kbd> scene deck · <kbd>T</kbd> tap · <kbd>I</kbd>{' '}
-        音声解析
+        · <kbd>D</kbd> reroll details · <kbd>A</kbd> Director · <kbd>S</kbd> scene deck ·{' '}
+        <kbd>T</kbd> tap · <kbd>I</kbd> 音声解析
       </div>
     </div>
   );

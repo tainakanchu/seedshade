@@ -14,6 +14,7 @@ export interface Settings {
   background: Background;
   /** Auto-reroll the look-gacha every {@link gachaBars} bars. */
   autoGacha: boolean;
+  director: boolean;
   /** Bars between automatic look rerolls (1..512). */
   gachaBars: number;
   /** Selected audio input device id, or '' for default. */
@@ -45,6 +46,7 @@ const DEFAULT_SETTINGS: Settings = {
   fixedHue: 200,
   background: 'black',
   autoGacha: false,
+  director: false,
   gachaBars: 32,
   deviceId: '',
   seed: 'neon-prism-001',
@@ -107,6 +109,9 @@ function readUrl(): UrlConfig {
       overrides.fixedHue = clampNum(parseFloat(hue), 0, 360, 200);
     }
 
+    const director = p.get('director');
+    if (director === '1' || director === '0') overrides.director = director === '1';
+
     const autogacha = p.get('autogacha');
     if (autogacha != null) overrides.autoGacha = autogacha === '1' || autogacha === 'true';
 
@@ -134,6 +139,7 @@ export function sanitizeSettings(s: Settings): Settings {
     fixedHue: clampNum(s.fixedHue, 0, 360, DEFAULT_SETTINGS.fixedHue),
     background: s.background === 'transparent' ? 'transparent' : 'black',
     autoGacha: Boolean(s.autoGacha),
+    director: s.director === true,
     gachaBars: clampInt(s.gachaBars, 1, 512, DEFAULT_SETTINGS.gachaBars),
     deviceId: typeof s.deviceId === 'string' ? s.deviceId : '',
     seed: sanitizeSeed(s.seed),

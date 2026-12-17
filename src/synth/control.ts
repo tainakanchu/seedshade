@@ -1,4 +1,5 @@
 import type { AudioState } from '../audio/AudioEngine';
+import type { DirectorStatus } from '../director/status';
 import { createCatalog, type GeneratorCatalog } from './catalog';
 import { allGeneratorDefinitions } from './generators';
 import {
@@ -16,7 +17,7 @@ import {
 } from './pinnedText';
 import type { PerformanceTimeline, TimelineOp } from './timeline';
 import { DEFAULT_TEXT_FONT, DEFAULT_TEXT_WEIGHT } from './texts';
-import type { TextSpec, VisualPatch } from './types';
+import type { TextSpec, TransitionPresetId, VisualPatch } from './types';
 
 /**
  * External Control Interface — the first implementation of the RFC's control
@@ -40,6 +41,7 @@ import type { TextSpec, VisualPatch } from './types';
 export interface SynthControlState {
   /** 入力デバイスの識別子や波形は公開しない。AudioEngine のあるメイン窓でのみ提供。 */
   audio?: AudioState;
+  director?: DirectorStatus;
   currentPatch: VisualPatch | null;
   /** 読み取り専用として扱うこと（呼び出し側は変更しない）。 */
   timeline: PerformanceTimeline;
@@ -246,7 +248,7 @@ export interface SynthControl {
  */
 export type SynthControlBackend = Omit<
   SynthControl,
-  'subscribe' | 'setText' | 'pinText' | 'unpinText' | 'getPinnedText'
+  'subscribe' | 'setText' | 'pinText' | 'unpinText' | 'getPinnedText' | 'proposePatch'
 > & {
   /**
    * 今いちばん新しい遷移先（キュー済みの提案 → ロード中 / クロスフェード中の
@@ -255,6 +257,7 @@ export type SynthControlBackend = Omit<
    * 省略時は getState().currentPatch。
    */
   targetPatch?(): VisualPatch | null;
+  proposePatch(input: unknown, preset?: TransitionPresetId): { ok: boolean; issues: string[] };
 };
 
 const NO_SCENE = 'no synth scene is active';
@@ -303,6 +306,31 @@ export function registerAudioState(read: () => AudioState): () => void {
   return () => {
     if (readAudio === read) readAudio = null;
   };
+}
+
+let readDirector: (() => DirectorStatus) | null = null;
+let onManualLook: ((reason: string) => void) | null = null;
+
+/** メイン窓でのみ登録する。現在の状態は Bridge の getState にも載る。 */
+export function registerDirector(
+  read: () => DirectorStatus,
+  onManual: (reason: string) => void,
+): () => void {
+  readDirector = read;
+  onManualLook = onManual;
+  return () => {
+    if (readDirector !== read) return;
+    readDirector = onManualLook = null;
+  };
+}
+
+export function notifyManualLook(reason: string): void {
+  onManualLook?.(reason);
+}
+
+/** 同じ検証ゲートを通し、Director 自身の操作では手動休止を起こさない。 */
+export function proposeDirectorPatch(input: unknown): { ok: boolean; issues: string[] } {
+  return active ? active.proposePatch(input, 'slow') : { ok: false, issues: [NO_SCENE] };
 }
 
 let active: SynthControlBackend | null = null;
@@ -358,15 +386,23 @@ export function notifySynthControlChanged(): void {
 const facade: SynthControl = {
   getState(): SynthControlState {
     const state = active ? active.getState() : idleState();
-    return readAudio ? { ...state, audio: readAudio() } : state;
+    return {
+      ...state,
+      ...(readAudio ? { audio: readAudio() } : {}),
+      ...(readDirector ? { director: readDirector() } : {}),
+    };
   },
 
   proposePatch(input: unknown): { ok: boolean; issues: string[] } {
-    return active ? active.proposePatch(input) : { ok: false, issues: [NO_SCENE] };
+    const result = active ? active.proposePatch(input) : { ok: false, issues: [NO_SCENE] };
+    if (result.ok) notifyManualLook('Patch 送信');
+    return result;
   },
 
   proposeSeed(seed: string): void {
-    active?.proposeSeed(seed);
+    if (!active) return;
+    active.proposeSeed(seed);
+    notifyManualLook('seed ガチャ');
   },
 
   setImage(name: string, bytesBase64: string, mime: string): Promise<SetImageResult> {
@@ -390,7 +426,10 @@ const facade: SynthControl = {
       ? patchWithTextAll(current, input, textSlotsOf)
       : patchWithText(current, key, input);
     const res = active.proposePatch(next);
-    if (res.ok && input !== null) followPinnedText(key, all, next);
+    if (res.ok) {
+      notifyManualLook('文字編集');
+      if (input !== null) followPinnedText(key, all, next);
+    }
     return res;
   },
 
@@ -480,7 +519,9 @@ const facade: SynthControl = {
   },
 
   loadRecording(json: string): { ok: boolean; issues: string[] } {
-    return active ? active.loadRecording(json) : { ok: false, issues: [NO_SCENE] };
+    const result = active ? active.loadRecording(json) : { ok: false, issues: [NO_SCENE] };
+    if (result.ok) notifyManualLook('録画の再生');
+    return result;
   },
 
   subscribe(listener: () => void): () => void {

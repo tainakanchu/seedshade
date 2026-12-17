@@ -14,6 +14,7 @@ import { createSpectrumSmoother, packWave, WAVE_SAMPLES } from '../synth/audioTe
 import { createCatalog } from '../synth/catalog';
 import {
   notifySynthControlChanged,
+  notifyManualLook,
   registerSynthControl,
   type SynthControlBackend,
 } from '../synth/control';
@@ -59,7 +60,13 @@ import {
   type TimelineOp,
 } from '../synth/timeline';
 import { createTransition, sameTopology, type Transition } from '../synth/transition';
-import { DEFAULT_TRANSITION, type TransitionSpec, type VisualPatch } from '../synth/types';
+import {
+  DEFAULT_TRANSITION,
+  TRANSITION_PRESETS,
+  type TransitionPresetId,
+  type TransitionSpec,
+  type VisualPatch,
+} from '../synth/types';
 
 /**
  * Semantic Synth — the generative scene.
@@ -756,6 +763,7 @@ function handleDue(d: DueEvent): void {
     const result = gatePatchProposal(patch, metaCatalog);
     if (!result.ok || !result.patch) return;
     pendingTarget = { seed: result.patch.seed, patch: result.patch, spec: d.event.transition };
+    notifyManualLook(d.event.id.startsWith('deck-') ? 'Deck ポン出し' : 'Timeline のキュー');
     return;
   }
   if (seed !== undefined) {
@@ -764,6 +772,7 @@ function handleDue(d: DueEvent): void {
       patch: deriveSeedPatch(seed),
       spec: d.event.transition,
     };
+    notifyManualLook('Timeline のキュー');
   }
   // An intent carrying neither is a label-only marker — nothing to show.
 }
@@ -992,12 +1001,16 @@ const control: SynthControlBackend = {
     return pendingTarget?.patch ?? loading?.patch ?? incoming?.patch ?? front?.patch ?? null;
   },
 
-  proposePatch(input: unknown) {
+  proposePatch(input: unknown, preset: TransitionPresetId = 'default') {
     const result = gatePatchProposal(input, metaCatalog);
     if (!result.ok || !result.patch) {
       return { ok: false, issues: result.issues.map((i) => i.message) };
     }
-    pendingTarget = { seed: result.patch.seed, patch: result.patch, spec: DEFAULT_TRANSITION };
+    pendingTarget = {
+      seed: result.patch.seed,
+      patch: result.patch,
+      spec: TRANSITION_PRESETS[preset],
+    };
     notifySynthControlChanged();
     return { ok: true, issues: [] };
   },

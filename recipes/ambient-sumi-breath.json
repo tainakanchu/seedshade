@@ -13,5 +13,6 @@
     "palette.lightness=30",
     "composition.speed=0.07"
   ],
+  "director": { "energy": [0.03, 0.24], "groove": [0.0, 0.4], "role": "both" },
   "notes": "calligraphic 寄り。華語セットの間奏に。"
 }

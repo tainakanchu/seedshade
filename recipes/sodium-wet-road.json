@@ -16,5 +16,6 @@
     "palette.lightness=20",
     "composition.speed=0.14"
   ],
+  "director": { "energy": [0.22, 0.51], "groove": [0.1, 0.68], "role": "both" },
   "notes": "環島の夜道・雨の 7 割日。travelling を slow に落とす。"
 }
