@@ -78,6 +78,8 @@ node scripts/vj-tweak.mjs palette.mode=analogous palette.hueOffset=32 compositio
 The `opId` values (`src0`, `fld0`, `mod0`, `mat0`, etc.) and each Generator's parameter names can be checked with `vj-ctl state` / `vj-ctl catalog` or in the Timeline panel's Patch field.
 The examples here are taken from the repository's recipe `recipes/humid-qilou-night.json`.
 
+`palette` is applied as a final colour grade over the whole picture. For `saturation` / `lightness`, 50 means "unchanged": lower values mute or darken, higher values make it more vivid or brighter (even 0 never makes the picture vanish). `mode=mono` turns it into a single-hue image tinted with `hueOffset`, and `mode=analogous` pulls colours toward the `hueOffset` hue. In the other modes `hueOffset` has no effect.
+
 ### `--reroll`: keep the shape, redraw only the details
 
 This does from the CLI what 🧬 (`D`) does in the main window. The Generator composition stays fixed, and the parameters, routes, palette, and composition are redrawn with a new seed.

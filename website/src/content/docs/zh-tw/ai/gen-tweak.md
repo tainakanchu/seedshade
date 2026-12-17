@@ -78,6 +78,8 @@ node scripts/vj-tweak.mjs palette.mode=analogous palette.hueOffset=32 compositio
 `opId`（`src0`、`fld0`、`mod0`、`mat0` 等）以及各 Generator 的參數名稱，可以用 `vj-ctl state` / `vj-ctl catalog` 或 Timeline 面板的 Patch 欄確認。
 這裡列出的範例取自儲存庫的配方 `recipes/humid-qilou-night.json`。
 
+`palette` 會在描繪的最後，作為整個畫面的色調調整套用。`saturation` / `lightness` 以 50 為「不變」，調低會變得暗淡、偏暗，調高則更鮮豔、更明亮（即使設為 0 畫面也不會消失）。`mode=mono` 會變成以 `hueOffset` 顏色染色的單色調，`mode=analogous` 則把色彩往 `hueOffset` 的色相靠攏。其他模式下 `hueOffset` 不起作用。
+
 ### `--reroll`：形狀不變，只重抽細節
 
 從 CLI 執行與主視窗 🧬（`D`）相同的事。固定 Generator 的組成，用新的種子重抽參數、連結、配色與構圖。

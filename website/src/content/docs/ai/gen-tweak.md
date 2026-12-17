@@ -78,6 +78,8 @@ node scripts/vj-tweak.mjs palette.mode=analogous palette.hueOffset=32 compositio
 `opId`（`src0`、`fld0`、`mod0`、`mat0` など）と、Generator ごとのパラメータ名は、`vj-ctl state` / `vj-ctl catalog` や Timeline パネルの Patch 欄で確認できます。
 ここに挙げた例はリポジトリのレシピ `recipes/humid-qilou-night.json` から取ったものです。
 
+`palette` は描画の最後に画面全体の色調整としてかかります。`saturation` / `lightness` は 50 が「そのまま」で、下げるとくすむ・暗くなり、上げると鮮やか・明るくなります（0 にしても画は消えません）。`mode=mono` は `hueOffset` の色で染めた単色調、`mode=analogous` は色味を `hueOffset` の色相へ寄せます。ほかのモードでは `hueOffset` は効きません。
+
 ### `--reroll`：形はそのまま、細部だけ引き直す
 
 メイン窓の 🧬（`D`）と同じことを CLI から行います。Generator の構成は固定したまま、パラメータ・結線・配色・構図を新しいシードで引き直します。

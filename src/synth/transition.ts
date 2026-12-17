@@ -29,6 +29,12 @@ export function sameTopology(a: VisualPatch, b: VisualPatch): boolean {
 
 export interface TransitionSample {
   patch: VisualPatch;
+  /**
+   * palette の進み具合 (0..1, easing 込み)。`patch.palette` は mode が途中で
+   * 切り替わる離散値を含むので、シーンはこれでグレーディング自体を補間する
+   * （synth/paletteGrade.ts の lerpGrading）。デッキ間のクロスフェードでは 1。
+   */
+  paletteT: number;
   fadeA: number;
   fadeB: number;
   needsDecks: boolean;
@@ -221,6 +227,7 @@ function sampleSameTopology(
 
   return {
     patch,
+    paletteT,
     fadeA: 1,
     fadeB: 0,
     needsDecks: false,
@@ -239,6 +246,7 @@ function sampleDeckTopology(
 
   return {
     patch: to,
+    paletteT: 1,
     fadeA: 1 - t,
     fadeB: t,
     needsDecks: true,

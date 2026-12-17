@@ -19,6 +19,12 @@ import {
   type SynthControlBackend,
 } from '../synth/control';
 import { derivePatch } from '../synth/derive';
+import {
+  gradingUniforms,
+  lerpGrading,
+  type PaletteGrading,
+  paletteGrading,
+} from '../synth/paletteGrade';
 import { applyPinnedText, getPinnedText } from '../synth/pinnedText';
 import { assemblePatch, SEED_UNIFORM, type AssembledShader } from '../synth/gl/assemble';
 import { createAudioTextureSet, type AudioTextureSet } from '../synth/gl/audioTextureGl';
@@ -129,6 +135,13 @@ type SynthDeck = {
   live: VisualPatch;
   /** Same-topology parameter morph running on this deck, if any. */
   morph: Transition | null;
+  /**
+   * palette の最終グレーディング（synth/paletteGrade.ts）。今フレームに塗る値。
+   * palette.mode は離散値なので、palette ではなくこちらを補間する。
+   */
+  grading: PaletteGrading;
+  /** morph 開始時点の grading。morph の paletteT でここから patch.palette へ寄せる。 */
+  gradingFrom: PaletteGrading;
   assembled: AssembledShader;
   prog: WebGLProgram;
   uni: Uniforms;
@@ -583,6 +596,8 @@ function makeDeck(l: Loading, compiled: Compiled): SynthDeck {
     patch: l.patch,
     live: l.patch,
     morph: null,
+    grading: paletteGrading(l.patch.palette),
+    gradingFrom: paletteGrading(l.patch.palette),
     assembled: l.assembled,
     prog: compiled.prog,
     uni: compiled.uni,
@@ -717,6 +732,8 @@ function gotoPatch(
     phase = 'idle';
     front.morph = createTransition(front.live, patch, spec, nowMs);
     front.patch = patch;
+    // 途中の morph を上書きしても、いま画面に出ているグレーディングから続ける。
+    front.gradingFrom = front.grading;
     notifySynthControlChanged();
     return;
   }
@@ -784,8 +801,11 @@ function updateDeck(deck: SynthDeck, nowMs: number): void {
 
   const sample = morph.sample(nowMs);
   deck.live = sample.patch;
+  const target = paletteGrading(deck.patch.palette);
+  deck.grading = lerpGrading(deck.gradingFrom, target, sample.paletteT);
   if (sample.done) {
     deck.live = deck.patch;
+    deck.grading = target;
     deck.morph = null;
     // Swap the modulation engine only once the routes have settled: rebuilding
     // it per frame would reset the exponential smoothing state every frame.
@@ -856,6 +876,12 @@ function drawDeck(
   uni.f1('uSwellSet', motion.swell.set);
   uni.f1('uSwellSurge', motion.swell.surge);
   uni.f1('uFade', fade);
+  // palette の最終グレーディング。クロスフェード中は各デッキが自分の palette で
+  // 塗られ、uFade で混ざる = 配色もフェードと一緒に滑らかに移る。
+  for (const g of gradingUniforms(deck.grading)) {
+    if (g.kind === '1f') uni.f1(g.name, g.value);
+    else uni.v3(g.name, g.value);
+  }
 
   const seedLoc = gl.getUniformLocation(prog, SEED_UNIFORM);
   if (seedLoc) {

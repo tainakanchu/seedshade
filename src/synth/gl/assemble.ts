@@ -11,6 +11,7 @@ import {
   type AudioTextureKind,
 } from '../audioTextures';
 import type { InlineGenerator, InlineGeneratorCatalog } from '../generators/types';
+import { PALETTE_GRADE_GLSL } from '../paletteGrade';
 import { RNG_GLSL } from '../rng.glsl';
 import { resolvePreludes } from './preludes';
 import {
@@ -192,6 +193,9 @@ function glslUniformType(param: ParameterDefinition): string {
  * Deterministic: same Patch + catalog → same fragSrc always.
  * Operator order is patch.operators array order; stages in main() follow:
  *   coord modifiers → fields (* amount) → sources (max) → value modifiers → material
+ * then the audio reactions, and finally the palette grade (../paletteGrade).
+ * The palette reaches the shader only through uniforms, so it never changes
+ * fragSrc.
  */
 export function assemblePatch(
   patch: VisualPatch,
@@ -439,6 +443,12 @@ export function assemblePatch(
   lines.push('}');
   lines.push('');
 
+  // palette → 最終グレーディング。uniform は全部 0 で恒等なので、設定し忘れた
+  // 経路でも画は素通しになる（消えない）。palette は uniform でしか入らないので、
+  // 「同じ topology → 同じ fragSrc」はそのまま。
+  lines.push(PALETTE_GRADE_GLSL);
+  lines.push('');
+
   lines.push('void main() {');
   lines.push('  // aspect-corrected, origin-centered coords');
   lines.push('  vec2 uv = vUv;');
@@ -478,6 +488,9 @@ export function assemblePatch(
 
   // rgb だけ持ち上げる。alpha まで触ると OBS 側で透過そのものが拍ごとに揺れる。
   lines.push(`  col.rgb *= 1.0 + ${PUNCH_LIFT.toFixed(3)} * uPunch;`);
+  // Patch の palette を最後に 1 回だけ効かせる（彩度・明るさ・mono / analogous）。
+  // クロスフェード中は各デッキが自分の palette で塗られてから混ざる。
+  lines.push('  col = paletteGrade(col);');
   lines.push('  fragColor = col * uFade;');
   lines.push('}');
   lines.push('');

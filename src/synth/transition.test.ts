@@ -184,6 +184,30 @@ describe('synth/transition', () => {
       expect(atParamDone.patch.operators[0]!.parameters.thickness as number).toBeCloseTo(0.9, 5);
       expect(atParamDone.done).toBe(true);
     });
+
+    it('exposes paletteT (palette progress) so the scene can interpolate the palette grade', () => {
+      const tr = createTransition(
+        basePatch(),
+        basePatch({ seed: 'to' }),
+        linearSpec({ paletteMs: 500, parameterMs: 1000, modulationMs: 1000 }),
+        0,
+      );
+      expect(tr.sample(0).paletteT).toBeCloseTo(0, 9);
+      expect(tr.sample(250).paletteT).toBeCloseTo(0.5, 9);
+      expect(tr.sample(500).paletteT).toBeCloseTo(1, 9);
+      expect(tr.sample(900).paletteT).toBeCloseTo(1, 9);
+    });
+
+    it('a topology crossfade reports paletteT = 1 (each deck is graded with its own palette)', () => {
+      const tr = createTransition(
+        basePatch(),
+        basePatch({ seed: 'to', operators: [op('src', 'grid'), op('mat', 'sodium')] }),
+        linearSpec(),
+        0,
+      );
+      expect(tr.needsDecks).toBe(true);
+      expect(tr.sample(100).paletteT).toBe(1);
+    });
   });
 
   describe('easing', () => {

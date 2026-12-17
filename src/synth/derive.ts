@@ -406,13 +406,23 @@ function pickOperatorsForCategory(
   return ops;
 }
 
+/**
+ * シードガチャの palette。
+ *
+ * palette は描画の最後のグレーディング（synth/paletteGrade.ts）として効く。
+ * 中立は saturation 50 / lightness 50 で、0 側はくすむ・暗くなる。0..100 を
+ * 一様に引くと 5 回に 1 回は「沈んだ暗い画」になってしまうので、ガチャでは
+ * 中立のまわりの「Generator の色を壊さない」範囲だけを引く:
+ * saturation 35..95（やや控えめ〜鮮やか）、lightness 32..72。
+ * 乱数のキーは変えていないので、palette 以外の引きには影響しない。
+ */
 function buildPalette(seed: string): VisualPatch['palette'] {
   const modeIdx = randInt(seed, 'patch:palette:mode', 0, 0, PALETTE_MODES.length - 1);
   return {
     mode: PALETTE_MODES[modeIdx]!,
     hueOffset: rand(seed, 'patch:palette:hue', 0) * 360,
-    saturation: rand(seed, 'patch:palette:sat', 0) * 100,
-    lightness: rand(seed, 'patch:palette:lit', 0) * 100,
+    saturation: 35 + rand(seed, 'patch:palette:sat', 0) * 60,
+    lightness: 32 + rand(seed, 'patch:palette:lit', 0) * 40,
   };
 }
 
