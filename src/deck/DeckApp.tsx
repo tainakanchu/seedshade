@@ -320,10 +320,11 @@ export function DeckApp(): React.ReactElement {
   }, []);
 
   const triggerSlot = useCallback(
-    (scene: DeckScene, nextPresetId: TransitionPresetId): void => {
+    (scene: DeckScene, nextPresetId: TransitionPresetId, automatic = false): void => {
       setLastError(null);
       postRequest({
         kind: 'deck:trigger',
+        automatic,
         patch: scene.patch,
         label: scene.label,
         preset: nextPresetId,
@@ -340,12 +341,14 @@ export function DeckApp(): React.ReactElement {
       if (!scene) return;
       setPlayhead(slot);
       setCursor(slot);
-      triggerSlot(scene, presetRef.current);
+      triggerSlot(scene, presetRef.current, true);
     },
     [triggerSlot],
   );
 
+  const audioPaused = shared?.app?.audioRunning === false || shared?.app?.audioSilent === true;
   const { noteManualTrigger, waitingForTempo } = useAutoAdvance({
+    audioPaused,
     mode: autoMode,
     order: autoOrder,
     seconds: autoSeconds,
@@ -1462,7 +1465,9 @@ export function DeckApp(): React.ReactElement {
       {bankSaveWarning ? <div className="deck-banner warn">{bankSaveWarning}</div> : null}
       {bankExportError ? <div className="deck-banner warn">{bankExportError}</div> : null}
       {bankImportError ? <div className="deck-banner warn">{bankImportError}</div> : null}
-      {waitingForTempo ? (
+      {audioPaused && autoOn ? (
+        <div className="deck-banner warn">音声入力を待っています。自動送りは一時停止中です。</div>
+      ) : waitingForTempo ? (
         <div className="deck-banner warn">bars オートは tempo LOCK が必要です — 待機中</div>
       ) : null}
       {lastError ? <div className="deck-banner warn">{lastError}</div> : null}

@@ -28,7 +28,13 @@ export type DeckCommand =
 
 /** デッキ窓 → メイン窓 */
 export type DeckRequest =
-  | { kind: 'deck:trigger'; patch: VisualPatch; label: string; preset: TransitionPresetId }
+  | {
+      kind: 'deck:trigger';
+      patch: VisualPatch;
+      label: string;
+      preset: TransitionPresetId;
+      automatic?: boolean;
+    }
   | { kind: 'deck:requestState' }
   | { kind: 'deck:command'; id: string; command: DeckCommand };
 
@@ -53,6 +59,8 @@ export interface DeckAppState {
   tempoLocked: boolean;
   /** 入力が動いているか（止まっていたら Deck に赤で出す） */
   audioRunning: boolean;
+  /** 旧 host は送らない。停止時も true。 */
+  audioSilent?: boolean;
 }
 
 export interface DeckSharedState {
@@ -105,7 +113,14 @@ export function parseDeckRequest(msg: unknown): DeckRequest | null {
   if (preset === null) return null;
   const parsed = parsePatch(msg.patch);
   if (!parsed.ok) return null;
-  return { kind: 'deck:trigger', patch: parsed.patch, label: msg.label, preset };
+  if (msg.automatic !== undefined && typeof msg.automatic !== 'boolean') return null;
+  return {
+    kind: 'deck:trigger',
+    patch: parsed.patch,
+    label: msg.label,
+    preset,
+    ...(msg.automatic ? { automatic: true } : {}),
+  };
 }
 
 export function parseDeckResponse(msg: unknown): DeckResponse | null {
@@ -232,6 +247,7 @@ function parseAppState(input: unknown): DeckAppState | null {
   if (!isFiniteNumber(input.bpm)) return null;
   if (typeof input.tempoLocked !== 'boolean') return null;
   if (typeof input.audioRunning !== 'boolean') return null;
+  if (input.audioSilent !== undefined && typeof input.audioSilent !== 'boolean') return null;
   return {
     hueMode: input.hueMode,
     fixedHue: input.fixedHue,
@@ -241,6 +257,7 @@ function parseAppState(input: unknown): DeckAppState | null {
     bpm: input.bpm,
     tempoLocked: input.tempoLocked,
     audioRunning: input.audioRunning,
+    ...(input.audioSilent !== undefined ? { audioSilent: input.audioSilent } : {}),
   };
 }
 

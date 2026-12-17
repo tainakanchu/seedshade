@@ -8,7 +8,7 @@ Seedshade はサーバーに何も保存しません。保存するのはすべ�
 
 | 内容 | 保存先 | キー / 名前 | 持ち運び |
 | --- | --- | --- | --- |
-| メイン窓の設定（ゲイン・Hue・背景・Auto-gacha・入力デバイス・シード） | `localStorage` | `seedshade-settings` | URL パラメータで再現できます |
+| メイン窓の設定（手動・自動ゲイン・Hue・背景・Auto-gacha・入力デバイス・シード） | `localStorage` | `seedshade-settings` | URL パラメータで再現できます |
 | Scene Deck の手札（自動保存の current と `A`〜`H`） | `localStorage` | `seedshade-deck-banks-v1` | `JSON copy` / `JSON paste` |
 | MIDI の割り当て | `localStorage` | `seedshade-deck-midi-v1` | `export` / `import` |
 | 登録した画像 | IndexedDB | `seedshade-images` | 持ち運べません（先方で同じ画像を登録し直す） |

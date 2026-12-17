@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AudioEngine } from '../audio/AudioEngine';
+import type { AudioEngine, AudioState } from '../audio/AudioEngine';
 import { openSceneDeck } from '../deck/openDeck';
 import {
   dbToFraction,
@@ -20,11 +20,9 @@ interface ControlPanelProps {
   faded: boolean;
   settings: Settings;
   update: (patch: Partial<Settings>) => void;
-  running: boolean;
-  error: string | null;
   devices: MediaDeviceInfo[];
-  engine: AudioEngine | null;
-  onToggleAudio: () => void;
+  engine: AudioEngine;
+  onStartAudio: () => void;
   onRefreshDevices: () => void;
   /** Select an input device; live capture is restarted on it automatically. */
   onSelectDevice: (deviceId: string) => void;
@@ -93,17 +91,48 @@ const SAFE_ZONE_FRAC: [number, number] = [
   dbToFraction(SAFE_ZONE_DB[1]),
 ];
 
+function useAudioState(engine: AudioEngine): AudioState {
+  const [audio, setAudio] = useState(() => engine.getAudioState());
+  useEffect(() => {
+    const id = window.setInterval(() => setAudio(engine.getAudioState()), 500);
+    return () => window.clearInterval(id);
+  }, [engine]);
+
+  return audio;
+}
+
+export function AudioDebug({ engine }: { engine: AudioEngine }): React.ReactElement {
+  const audio = useAudioState(engine);
+  const { input, room } = audio;
+  return (
+    <output className="audio-debug">
+      <strong>
+        {room.mode}
+        {room.breakActive ? ' · BREAK' : ''}
+      </strong>{' '}
+      · {input.phase}
+      {audio.silent ? ' · 無音' : ''} · AGC {audio.agc ? audio.autoGain.toFixed(2) + '×' : 'OFF'} ·
+      床 {audio.gateDb.toFixed(0)} dB
+      <br />
+      energy {room.energy.toFixed(2)} · venue {room.venueEnergy.toFixed(2)} · trend{' '}
+      {room.trend.toFixed(2)}
+      <br />
+      onsets {room.onsets}/s · density {room.density.toFixed(2)} · groove {room.groove.toFixed(2)}
+      <br />
+      bass {room.bassRatio.toFixed(2)} · bright {room.brightness.toFixed(2)}
+    </output>
+  );
+}
+
 export function ControlPanel(props: ControlPanelProps): React.ReactElement {
   const {
     hidden,
     faded,
     settings,
     update,
-    running,
-    error,
     devices,
     engine,
-    onToggleAudio,
+    onStartAudio,
     onRefreshDevices,
     onSelectDevice,
     onToggleFullscreen,
@@ -113,6 +142,11 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
     onTempoMultiply,
     onTempoAuto,
   } = props;
+
+  const audio = useAudioState(engine);
+  const { input } = audio;
+  const running = input.phase === 'live';
+  const pending = input.phase === 'starting' || input.phase === 'retrying';
 
   const [meter, setMeter] = useState<MeterState>(INITIAL_METER);
   // Used to retrigger the beat-dot flash even on back-to-back beats.
@@ -139,7 +173,6 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
   // the engine's cached frame (peekFrame — never recomputes), NOT a per-frame
   // React render. The Renderer is the sole writer of the analysis state.
   useEffect(() => {
-    if (!engine) return;
     // Beat-dot flash latch, decoupled from the polling tick so brief grid
     // beats still register.
     let beatLatched = false;
@@ -216,19 +249,37 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
     <div className={className}>
       <div className="panel-header">
         <span className="panel-title">SEEDSHADE</span>
-        <span className="panel-sub">{running ? 'live' : 'idle'}</span>
+        <span className="panel-sub">{running && audio.silent ? '無音' : input.phase}</span>
       </div>
 
-      {error && <div className="error">{error}</div>}
+      {input.reason && (
+        <div className="error" role="status">
+          {input.reason}
+          {input.retryInMs !== null && (
+            <div>
+              再試行 #{input.attempt} まで {Math.ceil(input.retryInMs / 1000)} 秒
+            </div>
+          )}
+        </div>
+      )}
+      {input.fallback && running && (
+        <div role="status">既定の入力を使用中。選択した入力の復帰を待っています。</div>
+      )}
 
       <button
         type="button"
         className={`btn primary${running ? ' stop' : ''}`}
         style={{ width: '100%' }}
-        onClick={onToggleAudio}
+        onClick={() => (running ? engine.stop() : onStartAudio())}
       >
         {running ? '■ Stop audio' : '▶ Click to start audio'}
       </button>
+
+      {pending && (
+        <button type="button" className="btn" onClick={() => engine.stop()}>
+          入力の取得・再試行を停止
+        </button>
+      )}
 
       <div className="meters">
         <div className="level-meter">
@@ -394,6 +445,9 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
           onFocus={onRefreshDevices}
         >
           <option value="">System default</option>
+          {settings.deviceId && !devices.some((d) => d.deviceId === settings.deviceId) && (
+            <option value={settings.deviceId}>選択した入力（未検出）</option>
+          )}
           {devices.map((d, i) => (
             <option key={d.deviceId || i} value={d.deviceId}>
               {d.label || `Audio input ${i + 1}`}
@@ -404,7 +458,7 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
 
       <div className="row">
         <div className="row-label">
-          <span>Gain</span>
+          <span>Gain{settings.agc ? ' · Trim' : ''}</span>
           <span className="row-value">{settings.gain.toFixed(2)}×</span>
         </div>
         <input
@@ -415,6 +469,20 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
           value={settings.gain}
           onChange={(e) => update({ gain: Number(e.target.value) })}
         />
+      </div>
+
+      <div className="row">
+        <div className="row-label">
+          <span>自動ゲイン</span>
+          <button
+            type="button"
+            aria-pressed={settings.agc}
+            className={`btn toggle${settings.agc ? ' on' : ''}`}
+            onClick={() => update({ agc: !settings.agc })}
+          >
+            AGC {settings.agc ? 'On · ' + audio.autoGain.toFixed(2) + '×' : 'Off'}
+          </button>
+        </div>
       </div>
 
       <div className="row">
@@ -519,7 +587,8 @@ export function ControlPanel(props: ControlPanelProps): React.ReactElement {
 
       <div className="cheats">
         <kbd>H</kbd> panel · <kbd>F</kbd> fullscreen · <kbd>B</kbd> background · <kbd>R</kbd> reroll
-        · <kbd>D</kbd> reroll details · <kbd>S</kbd> scene deck · <kbd>T</kbd> tap
+        · <kbd>D</kbd> reroll details · <kbd>S</kbd> scene deck · <kbd>T</kbd> tap · <kbd>I</kbd>{' '}
+        音声解析
       </div>
     </div>
   );

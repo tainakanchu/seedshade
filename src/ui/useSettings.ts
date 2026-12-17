@@ -7,6 +7,7 @@ export type Background = 'black' | 'transparent';
 export interface Settings {
   /** Audio gain multiplier, 0.5..4. */
   gain: number;
+  agc: boolean;
   hueMode: HueMode;
   /** Fixed hue 0..360 (used when hueMode === 'fixed'). */
   fixedHue: number;
@@ -38,6 +39,8 @@ const SEED_MAX_LEN = 64;
 
 const DEFAULT_SETTINGS: Settings = {
   gain: 1.5,
+  // 手動で調整済みの本番 URL や既存の保存設定で反応の強さを変えない。無人運用は agc=1。
+  agc: false,
   hueMode: 'cycle',
   fixedHue: 200,
   background: 'black',
@@ -95,6 +98,9 @@ function readUrl(): UrlConfig {
     const gain = p.get('gain');
     if (gain != null) overrides.gain = clampNum(parseFloat(gain), 0.5, 4, 1.5);
 
+    const agc = p.get('agc');
+    if (agc === '1' || agc === '0') overrides.agc = agc === '1';
+
     const hue = p.get('hue');
     if (hue != null) {
       overrides.hueMode = 'fixed';
@@ -122,6 +128,7 @@ function readUrl(): UrlConfig {
 
 export function sanitizeSettings(s: Settings): Settings {
   return {
+    agc: typeof s.agc === 'boolean' ? s.agc : DEFAULT_SETTINGS.agc,
     gain: clampNum(s.gain, 0.5, 4, DEFAULT_SETTINGS.gain),
     hueMode: s.hueMode === 'fixed' ? 'fixed' : 'cycle',
     fixedHue: clampNum(s.fixedHue, 0, 360, DEFAULT_SETTINGS.fixedHue),

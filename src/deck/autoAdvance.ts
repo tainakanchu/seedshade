@@ -56,6 +56,7 @@ export interface AutoAdvanceOptions {
   seconds: number;
   bars: number;
   connected: boolean;
+  audioPaused: boolean;
   tempoLocked: boolean;
   barCount: number;
   currentSlot: number;
@@ -76,6 +77,7 @@ export function useAutoAdvance(opts: AutoAdvanceOptions): AutoAdvanceHandle {
     seconds,
     bars,
     connected,
+    audioPaused,
     tempoLocked,
     barCount,
     currentSlot,
@@ -98,12 +100,12 @@ export function useAutoAdvance(opts: AutoAdvanceOptions): AutoAdvanceHandle {
   barCountRef.current = barCount;
 
   const fireNext = useCallback((): void => {
-    if (!connected) return;
+    if (!connected || audioPaused) return;
     const n = sizeRef.current;
     if (n <= 0) return;
     const next = nextSlot(currentSlotRef.current, orderRef.current, n, Math.random());
     onAdvanceRef.current(next);
-  }, [connected]);
+  }, [connected, audioPaused]);
 
   const noteManualTrigger = useCallback((): void => {
     lastFiredBarRef.current = Math.floor(barCountRef.current);
@@ -112,21 +114,22 @@ export function useAutoAdvance(opts: AutoAdvanceOptions): AutoAdvanceHandle {
 
   // 秒モードは interval を張り直すことで手動トリガー／間隔変更をリセットする。
   useEffect(() => {
-    if (mode !== 'seconds' || !connected || size <= 0) return;
+    if (mode !== 'seconds' || !connected || audioPaused || size <= 0) return;
     const ms = clampAutoSeconds(seconds) * 1000;
     const id = window.setInterval(fireNext, ms);
     return () => window.clearInterval(id);
-  }, [mode, connected, seconds, size, fireNext, epoch]);
+  }, [mode, connected, audioPaused, seconds, size, fireNext, epoch]);
 
   // 小節カウントの原点を「今」に揃える。mode/bars だけでなく、未接続や
   // size=0 のままアームしたあとに host/bank が揃ったときもリセットしないと
   // shouldAdvanceBars(liveBarCount, 0, n) が即 true になり初回で発火する。
   useEffect(() => {
+    // 無音入りと復帰時にも原点を揃え、待機中のグリッドを数えない。
     lastFiredBarRef.current = Math.floor(barCountRef.current);
-  }, [mode, bars, connected, size]);
+  }, [mode, bars, connected, audioPaused, size]);
 
   useEffect(() => {
-    if (mode !== 'bars' || !connected || size <= 0) return;
+    if (mode !== 'bars' || !connected || audioPaused || size <= 0) return;
     if (!tempoLocked) {
       // テンポが外れている間に溜まった差分で復帰直後に連打しない。
       lastFiredBarRef.current = Math.floor(barCount);
@@ -136,7 +139,7 @@ export function useAutoAdvance(opts: AutoAdvanceOptions): AutoAdvanceHandle {
     if (!shouldAdvanceBars(barCount, lastFiredBarRef.current, n)) return;
     lastFiredBarRef.current = Math.floor(barCount);
     fireNext();
-  }, [mode, connected, tempoLocked, barCount, bars, size, fireNext]);
+  }, [mode, connected, audioPaused, tempoLocked, barCount, bars, size, fireNext]);
 
   return {
     noteManualTrigger,

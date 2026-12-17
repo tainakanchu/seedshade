@@ -395,7 +395,9 @@ describe('parseDeckResponse', () => {
   });
 
   it('accepts a valid app block and keeps it', () => {
-    const withApp = sampleState({ app: sampleApp({ bpm: 0, audioRunning: false }) });
+    const withApp = sampleState({
+      app: sampleApp({ bpm: 0, audioRunning: false, audioSilent: true }),
+    });
     expect(parseDeckResponse({ kind: 'deck:state', state: withApp })).toEqual({
       kind: 'deck:state',
       state: withApp,
@@ -455,6 +457,7 @@ describe('parseDeckResponse', () => {
       { ...sampleApp(), bpm: Number.POSITIVE_INFINITY },
       { ...sampleApp(), tempoLocked: 'yes' },
       { ...sampleApp(), audioRunning: 'no' },
+      { ...sampleApp(), audioSilent: 1 },
       { hueMode: 'cycle' },
     ];
     for (const app of invalids) {
