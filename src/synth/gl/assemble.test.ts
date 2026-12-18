@@ -11,6 +11,7 @@ import {
   uniformName,
 } from './assemble';
 import { createInlineCatalog, inlineCatalog, stampGenerator } from '../generators';
+import { PALETTE_GRADE_GLSL } from '../paletteGrade';
 import { knownPreludeKeys, resolvePreludes } from './preludes';
 import { ALL_REACTIONS, REACTION_NS_CONST } from './reactions';
 import type { GeneratorDefinition, VisualPatch } from '../types';
@@ -187,6 +188,26 @@ describe('synth/gl/assemblePatch', () => {
     const { fragSrc } = assemblePatch(defaultPatch(), inlineCatalog);
     expect(fragSrc).toContain('uniform float uFade;');
     expect(fragSrc).toContain('fragColor = col * uFade;');
+  });
+
+  it('applies the palette grade last, right before uFade', () => {
+    const { fragSrc } = assemblePatch(defaultPatch(), inlineCatalog);
+    expect(fragSrc).toContain(PALETTE_GRADE_GLSL);
+    const grade = fragSrc.indexOf('  col = paletteGrade(col);');
+    expect(grade).toBeGreaterThan(fragSrc.indexOf('void main()'));
+    expect(grade).toBeLessThan(fragSrc.indexOf('fragColor = col * uFade;'));
+  });
+
+  it('palette reaches the shader only through uniforms (fragSrc does not depend on it)', () => {
+    const a = assemblePatch(defaultPatch(), inlineCatalog);
+    const b = assemblePatch(
+      {
+        ...defaultPatch(),
+        palette: { mode: 'analogous', hueOffset: 200, saturation: 10, lightness: 5 },
+      },
+      inlineCatalog,
+    );
+    expect(b.fragSrc).toBe(a.fragSrc);
   });
 });
 

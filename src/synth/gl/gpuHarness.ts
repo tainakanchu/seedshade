@@ -15,6 +15,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { FULLSCREEN_VERT } from '../../render/glutil';
 import { AUDIO_TEXTURE_WIDTH, headlessAudioTexels } from '../audioTextures';
 import { inlineCatalog } from '../generators';
+import { gradingUniforms, NEUTRAL_PALETTE, paletteGrading } from '../paletteGrade';
 import { namespaceToU32, seedToU32 } from '../rng';
 import type { GeneratorDefinition, VisualOperator, VisualPatch } from '../types';
 import { assemblePatch, audioTextureUnit, SEED_UNIFORM, type AssembledShader } from './assemble';
@@ -103,14 +104,18 @@ export function opFromDef(id: string, def: GeneratorDefinition): VisualOperator 
   };
 }
 
-/** Minimal valid patch shell. palette/composition are unused by assemblePatch. */
+/**
+ * Minimal valid patch shell. The palette is the neutral one, so the final
+ * palette grade (../paletteGrade) is an identity and solo previews / coverage
+ * show the generators' own colours. composition is unused by the harness.
+ */
 export function basePatch(operators: VisualOperator[], seed: string): VisualPatch {
   return {
     schemaVersion: 1,
     seed,
     operators,
     routes: [],
-    palette: { mode: 'mono', hueOffset: 0, saturation: 80, lightness: 55 },
+    palette: { ...NEUTRAL_PALETTE },
     composition: { symmetry: 4, scale: 1, speed: 1 },
     qualityTier: 'medium',
   };
@@ -134,6 +139,7 @@ export interface NamedPatch {
 export type UniformSpec =
   | { name: string; kind: '1f'; value: number }
   | { name: string; kind: '2f'; value: [number, number] }
+  | { name: string; kind: '3f'; value: [number, number, number] }
   | { name: string; kind: '1i'; value: number }
   | { name: string; kind: '1ui'; value: number };
 
@@ -240,6 +246,10 @@ export function buildUniformSpecs(
     { name: 'uSwellSurge', kind: '1f', value: 0.5 },
     { name: 'uFade', kind: '1f', value: 1.0 },
     { name: SEED_UNIFORM, kind: '1ui', value: seedToU32(patch.seed) >>> 0 },
+    // palette の最終グレーディング。シーンと同じ写像（静止した palette なので
+    // トランジションの補間は無い）。アルファには触らないので被覆率の測定値は
+    // palette に依存しない。
+    ...gradingUniforms(paletteGrading(patch.palette)),
   ];
 
   for (const { opId, name } of assembled.nsUniforms) {
@@ -583,6 +593,9 @@ async function runInBrowser(
             break;
           case '2f':
             gl.uniform2f(loc, u.value[0], u.value[1]);
+            break;
+          case '3f':
+            gl.uniform3f(loc, u.value[0], u.value[1], u.value[2]);
             break;
           case '1i':
             gl.uniform1i(loc, u.value);

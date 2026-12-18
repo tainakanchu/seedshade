@@ -584,11 +584,17 @@ function paletteModeWeights(saturation, energy) {
   return { mono: 1, analogous: 1, complementary: 1, triadic: 1, rainbow: 1 };
 }
 
+/**
+ * palette は描画の最後のグレーディングとして効く（src/synth/paletteGrade.ts）。
+ * 中立は saturation 50 / lightness 50。mood 語が何も言わないときの saturation は
+ * 中立のまわり（42..58）に置く: 以前の 30 前後だと「くすませる」指定になり、
+ * 彩度について何も言っていない Look までくすんでしまう。
+ */
 function buildPalette(seed, moodMeans, energy) {
   const hueOffset = moodMeans.palette.hueOffset ?? rand(seed, 'gen:palette:hue', 0) * 360;
   const saturation =
     moodMeans.palette.saturation ??
-    clamp(30 + (rand(seed, 'gen:palette:sat', 0) - 0.5) * 16, 0, 100);
+    clamp(50 + (rand(seed, 'gen:palette:sat', 0) - 0.5) * 16, 0, 100);
   const lightness =
     moodMeans.palette.lightness ??
     clamp(50 + (rand(seed, 'gen:palette:lit', 0) - 0.5) * 40, 0, 100);
