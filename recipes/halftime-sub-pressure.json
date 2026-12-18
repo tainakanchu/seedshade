@@ -1,0 +1,31 @@
+{
+  "name": "halftime-sub-pressure",
+  "mood": ["ハーフタイム", "ベース", "重い", "暗い", "攻めた"],
+  "seed": "halftime-sub-pressure-v1",
+  "tweaks": [
+    "-mod1",
+    "-mod2",
+    "src0:=sdfLattice",
+    "mod0:=gamma",
+    "mat0:=humidGalvanized",
+    "+coneField:fld0",
+    "src0.cell=0.9",
+    "src0.thickness=0.08",
+    "src0.brace=0.7",
+    "src0.speed=0.25",
+    "fld0.cones=2",
+    "fld0.size=0.45",
+    "fld0.amount=0.3",
+    "mod0.curve=0.9",
+    "mat0.spangle=0.5",
+    "mat0.film=0.4",
+    "mat0.intensity=1.4",
+    "palette.mode=mono",
+    "palette.hueOffset=268",
+    "palette.saturation=40",
+    "palette.lightness=40",
+    "composition.speed=0.22"
+  ],
+  "director": { "energy": [0.58, 0.88], "groove": [0.12, 0.5], "role": "ground" },
+  "notes": "ハーフタイム／ベースミュージック。重い鉄骨がゆっくり迫る。speed を上げない（遅くて重いのが要点）。"
+}

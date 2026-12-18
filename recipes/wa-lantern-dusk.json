@@ -1,0 +1,29 @@
+{
+  "name": "wa-lantern-dusk",
+  "mood": ["和", "提灯", "夕暮れ", "静か", "柔らかい"],
+  "seed": "wa-lantern-dusk-v1",
+  "tweaks": [
+    "-src1",
+    "-fld1",
+    "src0:=kumiko",
+    "fld0:=pulse",
+    "mod0:=gamma",
+    "mat0:=hatching",
+    "src0.scale=6",
+    "src0.diagonal=0.4",
+    "src0.thickness=0.025",
+    "fld0.rate=0.25",
+    "fld0.amount=0.06",
+    "mod0.curve=1.1",
+    "mat0.scale=40",
+    "mat0.wobble=0.3",
+    "mat0.paper=0.7",
+    "palette.mode=mono",
+    "palette.hueOffset=30",
+    "palette.saturation=66",
+    "palette.lightness=56",
+    "composition.speed=0.1"
+  ],
+  "director": { "energy": [0.05, 0.3], "groove": [0, 0.42], "role": "both" },
+  "notes": "和の静かな曲・転換。組子＋和紙越しの灯り。pulse は呼吸程度に留める。"
+}

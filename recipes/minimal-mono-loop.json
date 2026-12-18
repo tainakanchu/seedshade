@@ -1,0 +1,25 @@
+{
+  "name": "minimal-mono-loop",
+  "mood": ["ミニマル", "テクノ", "モノクロ", "幾何学", "硬い"],
+  "seed": "minimal-mono-loop-v1",
+  "tweaks": [
+    "src0:=chladni",
+    "mod0:=beatMoire",
+    "mat0:=crt",
+    "src0.modes=8",
+    "src0.morph=0.06",
+    "src0.thickness=3.5",
+    "mod0.freq=24",
+    "mod0.angleDelta=4",
+    "mod0.mix=0.35",
+    "mat0.scanline=0.35",
+    "mat0.aberration=0.05",
+    "palette.mode=mono",
+    "palette.hueOffset=0",
+    "palette.saturation=2",
+    "palette.lightness=60",
+    "composition.speed=0.45"
+  ],
+  "director": { "energy": [0.42, 0.75], "groove": [0.55, 0.95], "role": "ground" },
+  "notes": "ミニマルテクノ。ほぼモノクロの反復。palette.saturation を上げない。"
+}

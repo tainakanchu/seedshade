@@ -1,0 +1,28 @@
+{
+  "name": "citypop-sunset-drive",
+  "mood": ["シティポップ", "80年代", "夕焼け", "懐かしい", "夏"],
+  "seed": "citypop-sunset-drive-v1",
+  "tweaks": [
+    "-src1",
+    "-fld0",
+    "-mod1",
+    "src0:=selfSimilarZoom",
+    "mod0:=scanSlip",
+    "mat0:=neon",
+    "src0.sides=4",
+    "src0.speed=0.2",
+    "src0.thickness=0.14",
+    "src0.scale=2",
+    "mod0.bandH=0.04",
+    "mod0.slip=0.06",
+    "mod0.travelRate=0.5",
+    "mat0.intensity=0.9",
+    "palette.mode=mono",
+    "palette.hueOffset=330",
+    "palette.saturation=62",
+    "palette.lightness=60",
+    "composition.speed=0.35"
+  ],
+  "director": { "energy": [0.35, 0.65], "groove": [0.4, 0.85], "role": "ground" },
+  "notes": "シティポップ／80s。夕焼けの高速道路を奥へ。色は palette の analogous 330 で決める（mat0.hue は回るので触らない）。"
+}

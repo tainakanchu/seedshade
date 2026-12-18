@@ -1,0 +1,28 @@
+{
+  "name": "folk-mountain-hands",
+  "mood": ["フォーク", "山", "土", "手作り", "さわやか"],
+  "seed": "folk-mountain-hands-v1",
+  "tweaks": [
+    "-fld1",
+    "src0:=contour",
+    "fld0:=noise",
+    "mod0:=gamma",
+    "mat0:=hatching",
+    "src0.scale=1.5",
+    "src0.levels=12",
+    "src0.thickness=0.16",
+    "fld0.scale=1.5",
+    "fld0.amount=0.08",
+    "mod0.curve=1",
+    "mat0.scale=60",
+    "mat0.wobble=0.6",
+    "mat0.paper=0.6",
+    "palette.mode=mono",
+    "palette.hueOffset=32",
+    "palette.saturation=40",
+    "palette.lightness=58",
+    "composition.speed=0.12"
+  ],
+  "director": { "energy": [0.1, 0.4], "groove": [0.1, 0.55], "role": "both" },
+  "notes": "フォーク／アコースティック／原住民の歌声（打底音樂など）。等高線の山と風、手描きの土色。contour の thickness を細くすると消える。"
+}

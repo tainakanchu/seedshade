@@ -1,0 +1,28 @@
+{
+  "name": "jpop-clear-sky",
+  "mood": ["J-POP", "青空", "昼", "明るい", "さわやか"],
+  "seed": "jpop-clear-sky-v1",
+  "tweaks": [
+    "-fld0",
+    "-fld1",
+    "-mod1",
+    "-mod2",
+    "src0:=caustics",
+    "mod0:=gamma",
+    "mat0:=busPolarization",
+    "src0.scale=1.5",
+    "src0.speed=0.35",
+    "src0.sharpness=2",
+    "mod0.curve=0.45",
+    "mat0.bands=1.2",
+    "mat0.drift=0.4",
+    "mat0.intensity=1.1",
+    "palette.mode=mono",
+    "palette.hueOffset=205",
+    "palette.saturation=60",
+    "palette.lightness=82",
+    "composition.speed=0.3"
+  ],
+  "director": { "energy": [0.38, 0.7], "groove": [0.3, 0.78], "role": "ground" },
+  "notes": "昼の J-POP。水面越しの晴れた空。lightness を下げると夜の絵に戻ってしまうので触らない。"
+}

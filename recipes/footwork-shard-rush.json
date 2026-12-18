@@ -1,0 +1,32 @@
+{
+  "name": "footwork-shard-rush",
+  "mood": ["フットワーク", "ジューク", "速い", "断片", "攻めた"],
+  "seed": "footwork-shard-rush-v1",
+  "tweaks": [
+    "-fld0",
+    "-fld1",
+    "src0:=mosaicFlip",
+    "src1:=stripes",
+    "mod0:=corruptSave",
+    "mat0:=karaokeLcd",
+    "src0.scale=12",
+    "src0.speed=1.2",
+    "src0.grout=0.05",
+    "src1.count=24",
+    "src1.duty=0.3",
+    "src1.angle=90",
+    "mod0.cellScale=20",
+    "mod0.corruption=0.5",
+    "mod0.cycle=4",
+    "mat0.angleDrift=1.2",
+    "mat0.cheapness=0.5",
+    "mat0.intensity=1.1",
+    "palette.mode=mono",
+    "palette.hueOffset=14",
+    "palette.saturation=70",
+    "palette.lightness=54",
+    "composition.speed=0.85"
+  ],
+  "director": { "energy": [0.62, 0.92], "groove": [0.7, 1], "role": "figure" },
+  "notes": "フットワーク／ジューク。細かく速く割れるタイル。palette の mono を外すと karaokeLcd のシアンに戻る。"
+}

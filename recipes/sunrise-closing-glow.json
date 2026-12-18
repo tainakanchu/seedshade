@@ -1,0 +1,25 @@
+{
+  "name": "sunrise-closing-glow",
+  "mood": ["朝", "日の出", "明け方", "柔らかい", "静か"],
+  "seed": "sunrise-closing-glow-v1",
+  "tweaks": [
+    "-src1",
+    "-fld0",
+    "src0:=sunburst",
+    "mod0:=gamma",
+    "mat0:=seaSalt",
+    "src0.rays=16",
+    "src0.duty=0.45",
+    "src0.wobble=0.2",
+    "mod0.curve=0.9",
+    "mat0.growth=0.3",
+    "mat0.crust=0.3",
+    "palette.mode=mono",
+    "palette.hueOffset=30",
+    "palette.saturation=48",
+    "palette.lightness=70",
+    "composition.speed=0.08"
+  ],
+  "director": { "energy": [0.03, 0.3], "groove": [0, 0.42], "role": "both" },
+  "notes": "ピーク後のクロージング。朝日の放射がゆっくり回る。speed を上げない。"
+}
