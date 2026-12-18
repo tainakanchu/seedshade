@@ -1,0 +1,31 @@
+{
+  "name": "kawaii-candy-peak",
+  "mood": ["かわいい", "フューチャーベース", "ピーク", "派手", "キャンディ"],
+  "seed": "kawaii-candy-peak-v1",
+  "tweaks": [
+    "-fld0",
+    "src0:=beatRings",
+    "src1:=fireworks",
+    "mod0:=spin",
+    "mat0:=cdDiffraction",
+    "src0.shape=polygon",
+    "src0.sides=6",
+    "src0.count=5",
+    "src0.period=0.8",
+    "src1.radius=0.45",
+    "src1.count=14",
+    "src1.period=2.5",
+    "mod0.rate=0.6",
+    "mod0.wobble=0.2",
+    "mat0.spectrum=0.9",
+    "mat0.lightSpeed=1.5",
+    "mat0.intensity=1.3",
+    "palette.mode=rainbow",
+    "palette.hueOffset=0",
+    "palette.saturation=72",
+    "palette.lightness=64",
+    "composition.speed=0.75"
+  ],
+  "director": { "energy": [0.72, 1], "groove": [0.5, 1], "role": "figure" },
+  "notes": "kawaii future bass のドロップ。CD の虹色で多色を出すので palette は rainbow（色相を寄せない）。"
+}

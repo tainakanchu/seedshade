@@ -11,7 +11,7 @@ describe('Director の生成物', () => {
     const warn = vi.fn();
     const { recipes, patches, plans } = loadLibrary(output, warn);
     expect(warn).not.toHaveBeenCalled();
-    expect(recipes).toHaveLength(36);
+    expect(recipes).toHaveLength(56);
     expect(recipes.filter((r) => r.director.safe).length).toBeGreaterThanOrEqual(3);
     expect(plans[0].durationMin).toBe(390);
     expect(plans[0].phases).toHaveLength(5);
@@ -34,7 +34,7 @@ describe('Director の生成物', () => {
     const warn = vi.fn();
     const { recipes, patches } = loadLibrary(input, warn);
     expect(warn).toHaveBeenCalledOnce();
-    expect(recipes).toHaveLength(35);
+    expect(recipes).toHaveLength(55);
     expect(patches.has(broken.name)).toBe(false);
   });
 });

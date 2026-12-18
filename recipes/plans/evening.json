@@ -19,7 +19,10 @@
         "nora-lofi-transit",
         "huandao-climb",
         "scooter-slip-humid",
-        "asian-syndrome-groove"
+        "asian-syndrome-groove",
+        "jpop-clear-sky",
+        "indie-daylight-grain",
+        "citypop-sunset-drive"
       ],
       "energyBias": -0.05
     },
@@ -27,7 +30,14 @@
       "title": "夜・グルーヴ",
       "fromMin": 135,
       "toMin": 225,
-      "pool": ["setlist:set-asian-syndrome", "hard-house-viaduct"]
+      "pool": [
+        "setlist:set-asian-syndrome",
+        "hard-house-viaduct",
+        "boombap-xerox-wall",
+        "disco-glitter-bounce",
+        "dub-echo-sway",
+        "minimal-mono-loop"
+      ]
     },
     {
       "title": "熱量・都市",
@@ -37,7 +47,10 @@
         "setlist:set-hard-house-bar",
         "dnb-macroblock-break",
         "dnb-tunnel-draft",
-        "scooter-slip-humid"
+        "scooter-slip-humid",
+        "halftime-sub-pressure",
+        "footwork-shard-rush",
+        "trance-skyward-peak"
       ],
       "energyBias": 0.05
     },
@@ -45,7 +58,13 @@
       "title": "余韻",
       "fromMin": 330,
       "toMin": 390,
-      "pool": ["setlist:set-rnb-chill-after", "ambient-harbor-black"],
+      "pool": [
+        "setlist:set-rnb-chill-after",
+        "ambient-harbor-black",
+        "sunrise-closing-glow",
+        "jazz-smoke-amber",
+        "dreampop-pink-haze"
+      ],
       "energyBias": -0.1
     }
   ],

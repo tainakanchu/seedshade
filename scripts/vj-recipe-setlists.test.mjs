@@ -1,4 +1,4 @@
-// recipes/*.json（36本）と recipes/setlists/*.json（6本）が実ファイルとして
+// recipes/*.json（56本）と recipes/setlists/*.json（6本）が実ファイルとして
 // schema を満たしていること、そして各 setlist の sequence[].recipe が
 // recipes/ 内の実在する recipe 名を指していることを確認する。
 // vj-gen.mjs / vj-tweak.mjs / catalog には一切触れない、純粋なデータ整合性チェック。
@@ -24,8 +24,8 @@ const setlistFiles = readdirSync(SETLISTS_DIR)
   .sort();
 
 describe('recipes/*.json', () => {
-  it('has 36 recipe files', () => {
-    expect(recipeFiles).toHaveLength(36);
+  it('has 56 recipe files', () => {
+    expect(recipeFiles).toHaveLength(56);
   });
 
   for (const file of recipeFiles) {

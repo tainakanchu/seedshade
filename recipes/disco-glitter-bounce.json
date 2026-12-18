@@ -1,0 +1,33 @@
+{
+  "name": "disco-glitter-bounce",
+  "mood": ["ディスコ", "ファンク", "フレンチハウス", "きらきら", "派手"],
+  "seed": "disco-glitter-bounce-v1",
+  "tweaks": [
+    "-fld1",
+    "-mod1",
+    "src0:=checker",
+    "fld0:=pulse",
+    "mod0:=mirror",
+    "mat0:=goldfoil",
+    "+particleField:src1",
+    "src0.scale=8",
+    "src0.softness=0.1",
+    "src1.style=starfield",
+    "src1.density=0.7",
+    "src1.size=0.006",
+    "src1.speed=0.8",
+    "src1.streak=0.2",
+    "fld0.rate=2",
+    "fld0.amount=0.12",
+    "mod0.axis=x",
+    "mat0.sparkle=0.85",
+    "mat0.patina=0.1",
+    "palette.mode=analogous",
+    "palette.hueOffset=38",
+    "palette.saturation=64",
+    "palette.lightness=62",
+    "composition.speed=0.6"
+  ],
+  "director": { "energy": [0.55, 0.85], "groove": [0.62, 1], "role": "both" },
+  "notes": "ディスコ／ファンク／フレンチハウス。光る床＋ミラーボールの粒。goldfoil の sparkle は下げない（ラメが本体）。"
+}

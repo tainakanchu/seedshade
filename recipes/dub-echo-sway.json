@@ -1,0 +1,28 @@
+{
+  "name": "dub-echo-sway",
+  "mood": ["ダブ", "レゲエ", "残響", "緑", "遅い"],
+  "seed": "dub-echo-sway-v1",
+  "tweaks": [
+    "src0:=concentric",
+    "fld0:=ripple",
+    "mod0:=repeat",
+    "mat0:=riso",
+    "src0.count=10",
+    "src0.thickness=0.03",
+    "src0.wobble=0.5",
+    "fld0.freq=4",
+    "fld0.speed=0.4",
+    "fld0.amount=0.12",
+    "mod0.count=2",
+    "mat0.inkA=140",
+    "mat0.inkB=355",
+    "mat0.misalign=0.5",
+    "palette.mode=complementary",
+    "palette.hueOffset=0",
+    "palette.saturation=56",
+    "palette.lightness=42",
+    "composition.speed=0.18"
+  ],
+  "director": { "energy": [0.18, 0.48], "groove": [0.35, 0.75], "role": "ground" },
+  "notes": "レゲエ／ダブ。残響の輪がゆっくり揺れる。緑地に misprint の赤ずれ。"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "minyo-river-indigo",
+  "mood": ["民謡", "川", "藍", "和紙", "青"],
+  "seed": "minyo-river-indigo-v2",
+  "tweaks": [
+    "src0:=inkMarble",
+    "mod0:=posterize",
+    "mat0:=blueprint",
+    "+flow:fld0",
+    "src0.layout=marble",
+    "src0.scale=1.1",
+    "src0.flow=0.6",
+    "src0.veins=8",
+    "src0.shimmer=0.25",
+    "src0.density=1",
+    "fld0.angle=0",
+    "fld0.speed=0.6",
+    "fld0.scale=1.5",
+    "fld0.amount=0.22",
+    "mod0.levels=5",
+    "mat0.depth=0.5",
+    "mat0.bleed=0.5",
+    "palette.mode=mono",
+    "palette.hueOffset=222",
+    "palette.saturation=50",
+    "palette.lightness=62",
+    "composition.speed=0.35"
+  ],
+  "director": { "energy": [0.35, 0.68], "groove": [0.35, 0.8], "role": "ground" },
+  "notes": "民謡リミックス（最上川舟歌など）。川の流れ＋藍の版画。flow の angle は横流れのまま、posterize を外すと版画感が消える。"
+}

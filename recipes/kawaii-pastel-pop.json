@@ -1,0 +1,25 @@
+{
+  "name": "kawaii-pastel-pop",
+  "mood": ["かわいい", "パステル", "ポップ", "甘さ", "明るい"],
+  "seed": "kawaii-pastel-pop-v1",
+  "tweaks": [
+    "-fld0",
+    "src0:=polymeter",
+    "mod0:=kaleido",
+    "mat0:=riso",
+    "src0.meterA=3",
+    "src0.meterB=4",
+    "src0.softness=0.6",
+    "mod0.segments=6",
+    "mat0.inkA=330",
+    "mat0.inkB=175",
+    "mat0.misalign=0.4",
+    "palette.mode=complementary",
+    "palette.hueOffset=0",
+    "palette.saturation=60",
+    "palette.lightness=80",
+    "composition.speed=0.4"
+  ],
+  "director": { "energy": [0.35, 0.65], "groove": [0.4, 0.85], "role": "figure" },
+  "notes": "Yunomi 系のかわいいポップ。ピンク×ミントの二色刷り。palette は complementary（色相は riso の inkA/inkB で決める）。"
+}

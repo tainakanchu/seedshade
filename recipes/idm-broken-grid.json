@@ -1,0 +1,29 @@
+{
+  "name": "idm-broken-grid",
+  "mood": ["IDM", "グリッチ", "データ", "幾何学", "攻めた"],
+  "seed": "idm-broken-grid-v1",
+  "tweaks": [
+    "-src1",
+    "-fld0",
+    "-fld1",
+    "src0:=pcbMaze",
+    "mod0:=scalerRinging",
+    "mat0:=cheapLed",
+    "+pixelate:mod1",
+    "src0.scale=14",
+    "src0.pads=0.8",
+    "src0.growth=1",
+    "mod0.rings=0.6",
+    "mod0.harshness=0.6",
+    "mod1.size=0.02",
+    "mat0.pitch=64",
+    "mat0.dropout=0.05",
+    "palette.mode=mono",
+    "palette.hueOffset=172",
+    "palette.saturation=52",
+    "palette.lightness=48",
+    "composition.speed=0.55"
+  ],
+  "director": { "energy": [0.45, 0.8], "groove": [0.5, 0.95], "role": "figure" },
+  "notes": "IDM／グリッチ。壊れた回路図がにじむ。色は palette mono 172 で固定（cheapLed の hue は回る）。"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "dreampop-pink-haze",
+  "mood": ["ドリームポップ", "シューゲイザー", "ピンク", "ふわふわ", "煙"],
+  "seed": "dreampop-pink-haze-v1",
+  "tweaks": [
+    "-fld1",
+    "-mod1",
+    "src0:=smokeFog",
+    "fld0:=vortex",
+    "mod0:=gamma",
+    "mat0:=seaSalt",
+    "src0.layout=banks",
+    "src0.scale=1.2",
+    "src0.swirl=0.4",
+    "src0.drift=0.3",
+    "src0.shimmer=0.4",
+    "src0.density=0.8",
+    "fld0.strength=0.5",
+    "fld0.falloff=1.5",
+    "fld0.amount=0.12",
+    "mod0.curve=0.6",
+    "mat0.growth=0.3",
+    "mat0.crust=0.3",
+    "palette.mode=mono",
+    "palette.hueOffset=335",
+    "palette.saturation=46",
+    "palette.lightness=74",
+    "composition.speed=0.12"
+  ],
+  "director": { "energy": [0.12, 0.42], "groove": [0.05, 0.5], "role": "both" },
+  "notes": "ドリームポップ／シューゲイザー。ピンクの霞。gamma 0.6 で持ち上げているので上げない（黒に沈む）。輪郭を出さない。"
+}
